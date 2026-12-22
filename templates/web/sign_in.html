@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Sign in" %}{% endblock %}
+{% block main_class %} class="narrow"{% endblock %}
+{% block content %}
+<h1>{% translate "Sign in" %}</h1>
+<p>{% translate "For doctors and administrators. Patients and caregivers use the app." %}</p>
+<form method="post" class="card">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div{% if otp_form %} hidden{% endif %}>{% include "web/fields.html" %}</div>
+  {% if otp_form %}{% include "web/fields.html" with form=otp_form %}{% endif %}
+  <button>{% translate "Sign in" %}</button>
+</form>
+<p><a href="{% url 'forgot' %}">{% translate "Forgot your password?" %}</a></p>
+<p><a href="{% url 'register' %}">{% translate "Register as a doctor" %}</a></p>
+{% if test_page %}<p><a href="{% url 'try' %}">{% translate "Try the patient side in the browser" %}</a></p>{% endif %}
+{% endblock %}

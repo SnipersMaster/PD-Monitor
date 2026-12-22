@@ -1,0 +1,22 @@
+# The "Deploy to DigitalOcean" button in README.md reads this. It starts the trial with made-up data, nothing else.
+spec:
+  name: pd-monitor-trial
+  region: fra
+  services:
+    - name: trial
+      git:
+        repo_clone_url: https://github.com/SnipersMaster/PD-Monitor.git
+        branch: claude/project-thread-xho6hd
+      dockerfile_path: Dockerfile.trial
+      http_port: 8080
+      instance_count: 1   # the data lives inside the container, so two would disagree
+      instance_size_slug: apps-s-1vcpu-1gb-fixed
+      health_check:   # without a path it only asks whether the port answers
+        initial_delay_seconds: 30
+        period_seconds: 10
+        timeout_seconds: 5
+        failure_threshold: 15
+      envs:
+        - key: TRIAL_PASSWORD
+          scope: RUN_TIME
+          type: SECRET

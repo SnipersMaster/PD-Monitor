@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Confirm your address" %}{% endblock %}
+{% block main_class %} class="narrow"{% endblock %}
+{% block content %}
+<h1>{% translate "Confirm your address" %}</h1>
+<form method="post" class="card">{% csrf_token %}{% include "web/fields.html" %}<button>{% translate "Confirm" %}</button></form>
+<details><summary>{% translate "No code?" %}</summary>
+<form method="post" class="card">{% csrf_token %}{% include "web/fields.html" with form=resend %}<button name="do" value="resend">{% translate "Send a new code" %}</button></form></details>
+{% endblock %}

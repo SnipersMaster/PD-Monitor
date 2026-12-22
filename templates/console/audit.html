@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load i18n pd %}
+{% block title %}{% translate "Audit log" %}{% endblock %}
+{% block content %}<h1>{% translate "Audit log" %}</h1>
+<form class="filters">{% for field in form %}<label>{{ field.label }} {{ field }}</label>{% endfor %}<button class="second">{% translate "Show" %}</button><button class="second" name="export" value="1">{% translate "Export as CSV" %}</button></form>
+{% if rows %}<div class="scroll"><table><thead><tr><th>{% translate "Time" %}</th><th>{% translate "Account" %}</th><th>{% translate "Action" %}</th><th>{% translate "Outcome" %}</th><th>{% translate "Record" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Address" %}</th></tr></thead><tbody>
+{% for e in rows %}<tr><td>{{ e.at|date:"j M Y H:i:s" }}</td><td>{% if e.actor_id %}<a href="{% url 'console:account' e.actor_id %}">{{ e.actor_id }}</a> {{ e.actor_role|word }}{% else %}–{% endif %}</td><td>{{ e.action }}</td><td><span class="tag {{ e.outcome|tone }}">{{ e.outcome }}</span></td><td>{{ e.resource_type }} {{ e.resource_id|truncatechars:12 }}</td><td>{{ e.patient_id|default:"" }}</td><td><bdi>{{ e.ip|default:"" }}</bdi></td></tr>{% endfor %}</tbody></table></div>{% include "web/pages.html" %}{% else %}<p class="empty">{% translate "Nothing found." %}</p>{% endif %}{% endblock %}

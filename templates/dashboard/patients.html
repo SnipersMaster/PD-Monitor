@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}{% load i18n pd %}
+{% block title %}{% translate "My patients" %}{% endblock %}
+{% block content %}
+{% if blocked %}<p class="message warning">{% if blocked == "license_expired" %}{% translate "Your license date has passed, so patient records are closed to you. Send your renewed license." %}{% elif blocked == "mfa_required" %}{% translate "Turn on two-step sign-in to see patient records." %}{% else %}{% translate "You can see patients once an administrator has verified you." %}{% endif %} <a href="{% if blocked == 'mfa_required' %}{% url 'mfa' %}{% else %}{% url 'doctor:verification' %}{% endif %}">{% translate "Go there" %}</a></p>{% endif %}
+<div class="head"><h1>{% translate "My patients" %}</h1><a class="button" href="{% url 'doctor:ask' %}">{% translate "Ask for access" %}</a></div>
+<form class="filters" role="search"><label>{% translate "Search my patients" %} <input type="search" name="search" value="{{ search }}"></label><button class="second">{% translate "Search" %}</button></form>
+{% if rows %}
+<div class="scroll"><table>
+<thead><tr><th>{% translate "Patient" %}</th><th>{% translate "Treatment" %}</th><th>{% translate "Last sent" %}</th><th>{% translate "Status" %}</th><th>{% translate "Access since" %}</th></tr></thead>
+<tbody>{% for p in rows %}<tr>
+<td><a href="{% url 'doctor:patient' p.pk %}">{{ p.name }}</a></td>
+<td>{{ p.get_treatment_type_display }}</td>
+<td>{% if p.last_sent %}{{ p.last_sent|date:"j M Y H:i" }}{% else %}{% translate "Nothing yet" %}{% endif %}</td>
+<td>{% if p.to_review %}<span class="tag warn">{% blocktranslate count n=p.to_review %}{{ n }} to review{% plural %}{{ n }} to review{% endblocktranslate %}</span> {% endif %}{% if p.questions %}<span class="tag">{% translate "Question sent" %}</span>{% elif not p.to_review and p.last_sent %}<span class="tag good">{% translate "Reviewed" %}</span>{% endif %}</td>
+<td>{{ p.link.decided_at|date:"j M Y" }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="hint">{% translate "Sorted by newest submission. The order does not show how urgent a patient is." %}</p>
+{% include "web/pages.html" %}
+{% else %}<p class="empty">{% if search %}{% translate "None of your patients has this name." %}{% else %}{% translate "No patient has given you access yet. Ask a patient for a code from their app." %}{% endif %}</p>{% endif %}
+{% if waiting %}<h2>{% translate "Waiting for the patient" %}</h2>
+<ul class="plainlist">{% for link in waiting %}<li>{% blocktranslate with day=link.requested_at|date:"j M Y H:i" until=link.expires_at|date:"j M Y" %}Asked on {{ day }}, open until {{ until }}{% endblocktranslate %}
+<form method="post" action="{% url 'doctor:leave' link.pk %}">{% csrf_token %}<button class="plain">{% translate "Withdraw" %}</button></form></li>{% endfor %}</ul>{% endif %}
+{% endblock %}

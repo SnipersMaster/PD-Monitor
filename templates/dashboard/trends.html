@@ -1,0 +1,15 @@
+{% extends "dashboard/base.html" %}{% load i18n %}
+{% block title %}{% translate "Trends" %}, {{ patient.name }}{% endblock %}
+{% block content %}
+{% include "dashboard/patient_head.html" %}
+<form class="filters">{% for field in form %}<label>{{ field.label }} {{ field }}</label>{% endfor %}<button class="second">{% translate "Show" %}</button>
+<a class="button second" href="{% url 'doctor:export' patient.pk %}?since={{ since|date:'Y-m-d' }}&amp;until={{ until|date:'Y-m-d' }}">{% translate "Export as CSV" %}</a></form>
+{% if form.errors %}<p class="message error">{% translate "Check the dates. The last 30 days are shown." %}</p>{% endif %}
+{% if unconfirmed %}<p class="message warning">{% blocktranslate count n=unconfirmed %}{{ n }} submission is not confirmed by the patient and is left out.{% plural %}{{ n }} submissions are not confirmed by the patient and are left out.{% endblocktranslate %}</p>{% endif %}
+{% for chart in charts %}<section class="card"><h2>{{ chart.title }} <small>{{ chart.unit }}</small></h2>
+{% if chart.svg %}<div class="plot">{{ chart.svg }}<div class="tip" hidden></div></div>
+{% if chart.hint %}<p class="hint">{{ chart.hint }}</p>{% endif %}
+<details><summary>{% translate "Show as a table" %}</summary><table><thead><tr><th>{% translate "Date" %}</th><th>{{ chart.title }}, {{ chart.unit }}</th></tr></thead><tbody>{% for when, value in chart.rows %}<tr><td>{% if chart.key == "ultrafiltration" %}{{ when|date:"j M Y" }}{% else %}{{ when|date:"j M Y H:i" }}{% endif %}</td><td><bdi>{{ value }}</bdi></td></tr>{% endfor %}</tbody></table></details>
+{% else %}<p class="empty">{% translate "No confirmed values in this period." %}</p>{% endif %}</section>{% endfor %}
+<p class="hint">{% translate "Only confirmed values are drawn. No normal range is shown because a clinician has not set one. A positive amount means fluid was removed." %}</p>
+{% endblock %}

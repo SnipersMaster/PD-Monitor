@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ profile.name }}{% endblock %}
+{% block content %}<h1>{{ profile.name }}, {% translate "version" %} {{ profile.version }}</h1><p>{% translate "Saving makes a new version, which reads every photo from then on. Test it on labelled photos first, with the evaluate_reading command." %}</p>
+<form method="post" class="card">{% csrf_token %}{% include "web/fields.html" %}<button>{% translate "Save as a new version" %}</button></form>{% endblock %}
