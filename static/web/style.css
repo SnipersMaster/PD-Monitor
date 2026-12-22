@@ -38,9 +38,10 @@ button, .button { display: inline-block; font: inherit; font-weight: 600; backgr
 .plain { background: none; border: 0; padding: 4px; min-height: 0; font-weight: 400; text-decoration: underline; color: var(--main); }
 .danger.plain { color: var(--bad); }
 input, select, textarea { font: inherit; color: inherit; background: #fff; border: 1px solid #8d97a5; border-radius: 6px; padding: 8px; max-width: 100%; }
-.field input:not([type=checkbox]), .field select, .field textarea, .note textarea { width: 100%; }
+.field input:not([type=checkbox], [type=radio]), .field select, .field textarea, .note textarea { width: 100%; }
 .field { margin-bottom: 14px; }
 .field > label { display: block; font-weight: 600; margin-bottom: 4px; }
+.field > div label { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
 .check label { display: flex; gap: 8px; align-items: start; font-weight: 400; }
 .check input { width: 20px; height: 20px; flex: none; }
 .hint { color: var(--soft); font-size: 14px; margin: 4px 0; }

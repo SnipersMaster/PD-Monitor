@@ -66,4 +66,6 @@ class FcmPush:
 
 class Email:
     def send(self, address, text):
+        if settings.EMAIL_BACKEND.endswith("console.EmailBackend") and not settings.DEBUG:
+            raise RuntimeError("No mail server is set up.")  # codes must not end up in the log
         send_mail("PD Monitor", text, None, [address])

@@ -39,6 +39,11 @@ def word(value):
 
 
 @register.filter
+def verification(value):
+    return _("Waiting for an administrator") if value == "pending" else word(value)
+
+
+@register.filter
 def tone(value):
     return TONES.get(value, "")
 

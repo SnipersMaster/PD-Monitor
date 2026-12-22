@@ -1,0 +1,9 @@
+# The photo reader. It holds no database password and needs no internet access.
+FROM python:3.13-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+COPY requirements-reader.txt .
+RUN pip install --no-cache-dir -r requirements-reader.txt && useradd --uid 10002 --no-create-home reader
+COPY reader reader
+USER reader
+CMD ["celery", "-A", "reader.worker", "worker", "-Q", "photos", "-c", "1", "-l", "INFO"]

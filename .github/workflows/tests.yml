@@ -1,0 +1,33 @@
+name: Tests
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_PASSWORD: test}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DJANGO_DEBUG: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python manage.py makemigrations --check
+      - run: python manage.py test tests --settings=config.settings_test --parallel 4
+      - run: python manage.py test tests --settings=config.settings_test --parallel 4
+        env: {DATABASE_URL: "postgres://postgres:test@localhost:5432/postgres"}
+  reader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements-reader.txt
+      - run: python -m unittest reader.tests

@@ -194,7 +194,7 @@ def start_api_session(user, device=""):
 def refresh_api_session(token):
     hashed, now = ApiSession.hash(token), timezone.now()
     with transaction.atomic():
-        session = ApiSession.objects.select_for_update().select_related("user").filter(refresh_hash=hashed).first()
+        session = ApiSession.objects.select_for_update(of=("self",)).select_related("user").filter(refresh_hash=hashed).first()
         if session and session.revoked_at is None and session.refresh_expires_at > now and session.user.is_active:
             return session.issue()
     # A token that was already exchanged means that two parties hold it, so the session ends.

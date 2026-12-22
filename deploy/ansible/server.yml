@@ -1,0 +1,50 @@
+# Prepares an Ubuntu 24.04 server and starts the platform:
+#   ansible-playbook -i server.example.org, deploy/ansible/server.yml -e backup_recipient=age1...
+# First put .env and deploy/secrets/ on the server by hand (docs/operations.md). They are never copied from here.
+- hosts: all
+  become: true
+  vars:
+    folder: /srv/pd-monitor
+    backup_dir: /srv/pd-backups
+    ssh_port: 22
+  tasks:
+    - name: Install what the server needs
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2, docker-buildx, age, ufw, unattended-upgrades, git]
+        update_cache: true
+
+    - name: Let in SSH and the web, nothing else
+      ansible.builtin.command: "ufw allow {{ item }}/tcp"
+      loop: ["{{ ssh_port }}", 80, 443]
+      register: rule
+      changed_when: "'Rule added' in rule.stdout"
+
+    - name: Turn the firewall on
+      ansible.builtin.command: ufw --force enable
+      changed_when: false
+
+    - name: Fetch the code
+      ansible.builtin.git:
+        repo: https://github.com/SnipersMaster/PD-Monitor.git
+        dest: "{{ folder }}"
+        version: main
+
+    - name: Make sure the settings are there
+      ansible.builtin.stat: {path: "{{ folder }}/.env"}
+      register: settings
+      failed_when: not settings.stat.exists
+
+    - name: Build and start
+      ansible.builtin.command: docker compose --profile monitoring up -d --build
+      args: {chdir: "{{ folder }}"}
+      changed_when: true
+
+    - name: Make a place for backups
+      ansible.builtin.file: {path: "{{ backup_dir }}", state: directory, mode: "0700"}
+
+    - name: Back up every night
+      ansible.builtin.cron:
+        name: pd-monitor backup
+        hour: "2"
+        minute: "15"
+        job: "BACKUP_RECIPIENT={{ backup_recipient }} BACKUP_DIR={{ backup_dir }} {{ folder }}/deploy/backup.sh"

@@ -37,7 +37,7 @@ def allowed_fields(kind):
 
 
 def locked(submission):
-    return Submission.objects.select_for_update().select_related("patient__user", "sent_by").get(pk=submission.pk)
+    return Submission.objects.select_for_update(of=("self",)).select_related("patient__user", "sent_by").get(pk=submission.pk)
 
 
 # ---- Putting it together ----

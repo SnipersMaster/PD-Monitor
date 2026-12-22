@@ -1,7 +1,14 @@
 from rest_framework import serializers
 
 from .models import (
-    Clarification, ClinicalNote, FieldDefinition, NoteVersion, Observation, ObservationCorrection, Photo, Submission,
+    Clarification,
+    ClinicalNote,
+    FieldDefinition,
+    NoteVersion,
+    Observation,
+    ObservationCorrection,
+    Photo,
+    Submission,
     TreatmentPlan,
 )
 

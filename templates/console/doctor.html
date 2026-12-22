@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load i18n pd %}
 {% block title %}{{ profile.legal_name }}{% endblock %}
-{% block content %}<div class="head"><h1>{{ profile.legal_name }}</h1><span class="tag {{ profile.verification|tone }}">{{ profile.verification|word }}</span></div>
+{% block content %}<div class="head"><h1>{{ profile.legal_name }}</h1><span class="tag {{ profile.verification|tone }}">{{ profile.verification|verification }}</span></div>
 {% if profile.changed_since_verified %}<p class="message warning">{% translate "This doctor changed professional details after being verified. Access goes on until you decide." %}</p>{% endif %}
 {% for other in same_number %}<p class="message warning">{% translate "Another account has the same registration number:" %} <a href="{% url 'console:doctor' other.pk %}">{{ other.legal_name }}</a></p>{% endfor %}
 <dl class="facts"><div><dt>{% translate "Registration" %}</dt><dd><bdi>{{ profile.registration_number }}</bdi></dd></div><div><dt>{% translate "Specialty" %}</dt><dd>{{ profile.specialty }}</dd></div><div><dt>{% translate "Works at" %}</dt><dd>{{ profile.organizations|join:", " }}</dd></div><div><dt>{% translate "License valid until" %}</dt><dd>{{ profile.license_expires_on|date:"j M Y"|default:"–" }}</dd></div><div><dt>{% translate "Account" %}</dt><dd><a href="{% url 'console:account' profile.user_id %}">{{ profile.user.contact }}</a></dd></div></dl>

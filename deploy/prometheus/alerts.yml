@@ -1,0 +1,33 @@
+# About the platform only. None of these says anything about a patient.
+groups:
+  - name: platform
+    rules:
+      - alert: PlatformDown
+        expr: up{job="web"} == 0
+        for: 3m
+        annotations: {summary: "The web application does not answer."}
+      - alert: ManyErrors
+        expr: sum(rate(pd_requests_total{status=~"5.."}[10m])) / sum(rate(pd_requests_total[10m])) > 0.05
+        for: 10m
+        annotations: {summary: "More than 5% of requests fail."}
+      - alert: SlowAnswers
+        expr: histogram_quantile(0.95, sum by (le) (rate(pd_request_seconds_bucket[10m]))) > 2
+        for: 15m
+        annotations: {summary: "One request in twenty takes longer than 2 seconds."}
+      - alert: PhotosWaiting
+        expr: pd_photo_oldest_wait_seconds > 1800
+        for: 5m
+        annotations: {summary: "Photos have waited more than 30 minutes. Is the reader running?"}
+      - alert: PhotosNotRead
+        expr: pd_photo_jobs_failed > 10
+        annotations: {summary: "More than 10 photos could not be read in 24 hours."}
+      - alert: BackupMissing
+        expr: time() - pd_backup_last_timestamp_seconds > 26 * 3600
+        for: 10m
+        annotations: {summary: "The last good backup is older than 26 hours."}
+      - alert: MessagesNotDelivered
+        expr: pd_deliveries_failed > 20
+        annotations: {summary: "More than 20 messages could not be delivered in 7 days."}
+      - alert: ManyFailedSignIns
+        expr: pd_failed_sign_ins > 500
+        annotations: {summary: "Unusually many failed sign-ins in 7 days."}

@@ -1,4 +1,4 @@
-"""Used by the tests: python manage.py test --settings=config.settings_test"""
+"""Used by the tests: python manage.py test tests --settings=config.settings_test"""
 
 import os
 import tempfile

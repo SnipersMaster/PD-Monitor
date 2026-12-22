@@ -1,86 +1,56 @@
-# PD Monitor: backend
+# PD Monitor
 
-Django REST API for the proof of concept of a home peritoneal dialysis log. A patient photographs a CAPD log, an APD machine screen or a blood pressure monitor, checks the values and sends them. A doctor the patient has allowed sees the records and trends, reviews them and asks questions.
+The server side of a remote monitoring platform for home peritoneal dialysis. Patients and caregivers send photos
+of their readings; the platform reads them; a person checks and confirms every value; doctors whom the patient
+approved review the records and trends.
 
-> **Made-up readings only.** This is a test version. Doctors are not verified, and nobody has approved it for real patient data.
+This repository holds the whole server: the API for the apps, the doctors' web pages, the administrators' console,
+the photo reader and the files to run it. The Android app is not part of it.
 
-## Run it
+**Not ready for real patients.** It has been tried with invented data only. Before real data the platform needs the
+approvals listed in [docs/decisions.md](docs/decisions.md). Never put patient data or passwords in this repository:
+it is public.
 
-Needs Python 3.10 or newer.
+## Try it on your own computer
+
+You need Python 3.13.
 
 ```sh
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt -r requirements-reader.txt
 export DJANGO_DEBUG=1
 python manage.py migrate
-python manage.py createsuperuser   # for /admin/, optional
+python manage.py demo          # made-up people and readings; prints the accounts and their password
 python manage.py runserver
 ```
 
-The API is at `http://127.0.0.1:8000/api/`. Without `DATABASE_URL` it uses a local SQLite file. Run the tests with `python manage.py test`.
+- http://localhost:8000/ is for doctors and administrators. An administrator sets up two-step sign-in the first time.
+- http://localhost:8000/try is a test page for the patient's and caregiver's side, in English and Arabic.
+- Codes for new accounts are printed in the window where the server runs.
 
-On a server, leave `DJANGO_DEBUG` unset and set the variables listed in `.env.example`. Run `python manage.py collectstatic`, then `gunicorn config.wsgi`, behind a proxy that provides HTTPS and always sets `X-Forwarded-Proto` itself.
+Without Redis a photo is read while the request waits, which takes a few seconds.
 
-## API
+## Tests
 
-Send `Authorization: Token <token>` with every request except `health`, `register` and `login`. Bodies are JSON, except the photo.
-
-| Request | Who | What it does |
-| --- | --- | --- |
-| `GET health` | anyone | Checks the app and database |
-| `POST register` | anyone | `username`, `password`, `name`, `role` (`patient` or `doctor`); returns a token |
-| `POST login`, `POST logout` | anyone, signed in | Logout ends the session on every device |
-| `GET me`, `DELETE me` | signed in | Own account, including the patient's code; delete removes a patient's records and photos |
-| `POST me/code` | patient | Replaces the code |
-| `GET me/access-log` | patient | Which doctors opened what, and when |
-| `GET links` | signed in | Requests and permissions, with their history |
-| `POST links` | doctor | Asks for access with a patient's `code` |
-| `POST links/<id>/allow`, `decline`, `stop` | patient | Decides on a request, or ends access |
-| `GET records` | signed in | Filters: `patient`, `kind`, `since`, `until`, `page` |
-| `POST records` | patient | Sends a record (below) |
-| `GET records/<id>` | signed in | Readings, mismatches and messages |
-| `PUT records/<id>/photo` | patient | Multipart file `photo`: JPEG, PNG or WebP, up to 10 MB, once |
-| `GET records/<id>/photo` | signed in | The original photo |
-| `POST records/<id>/review` | doctor | Marks as reviewed, with an optional note in `text` |
-| `POST records/<id>/question` | doctor | Asks the patient a question in `text` |
-| `POST records/<id>/answer` | patient | Answers it in `text` |
-| `POST records/<id>/ease` | patient | `ease`: 1 easy, 0 all right, -1 hard |
-| `GET patients` | doctor | Patients who allow access, with the number of records to review |
-| `GET patients/<id>/trends` | signed in | Ultrafiltration, blood pressure and weight over time |
-| `GET results` | signed in | How often photo readings were right, for the records this person may see; totals for administrators |
-
-### Sending a record
-
-```json
-{
-  "kind": "vitals",
-  "how": "live",
-  "digits": "western",
-  "client_id": "5f0c1c1e-6a53-4a55-9d0c-1f7f3d1f0a11",
-  "seconds": 42,
-  "comment": "",
-  "readings": [
-    {"key": "date", "raw": "2026-12-20", "state": "clear", "value": "2026-12-20"},
-    {"key": "sys", "raw": "184", "state": "unsure", "value": "134", "checked": true}
-  ]
-}
+```sh
+python manage.py test tests --settings=config.settings_test     # add DATABASE_URL to use PostgreSQL
+python -m unittest reader.tests                                 # the photo reader, on the sample photos
 ```
 
-- `kind` is `capd`, `apd` or `vitals`. The fields of each are in `monitor/readings.py`. CAPD exchanges also carry a `group`, from 0 to 7.
-- `how` is `live` (read from a photo), `prepared` (practice photo) or `typed`.
-- `raw` is what was read from the photo, `value` what the patient confirmed. Both are kept.
-- `state` is `clear`, `unsure`, `unreadable` or `absent`. An `unsure` or `unreadable` value is refused unless `checked` says the patient looked at it.
-- Send the same `client_id` again after a lost connection and no duplicate is made.
+## Where things are
 
-## Rules the backend enforces
+| Folder | What it holds |
+|---|---|
+| `accounts` | Accounts, sign-in, codes, two-step sign-in, doctor verification |
+| `care` | Patients, invitations, approvals. `care/policy.py` alone decides who sees what |
+| `records` | Submissions, photos, values, corrections, reviews, questions, notes, plans |
+| `reading` | Photo-reading jobs, results and profiles |
+| `reader` | The program that reads photos. Runs apart, without Django or a database password |
+| `notifications` | Messages in the app, push, SMS, email |
+| `reports` | Trends, exports, counts, health checks |
+| `dashboard`, `console` | Web pages for doctors, and for administrators and operators |
+| `audit` | The audit log, which the database refuses to change, and system events |
+| `deploy` | Web server, monitoring, backup and server setup |
 
-- A doctor reads nothing until the patient allows it, and loses access at once when the patient stops it.
-- Readings and photos cannot be changed after sending. Reviews, questions and answers are added beside them.
-- Administrators manage accounts, not patient records.
-- Unusual values are stored, not refused. No clinical ranges are set, because a clinician has to give them.
-
-## Not included
-
-- **Reading photos.** The app sending the record does that. The backend stores the result.
-- Doctor verification, caregiver logins, notifications, password recovery and two-step sign-in.
-- Token expiry. A token works until logout.
+More: [the API](docs/api.md), [running it on a server](docs/operations.md),
+[decisions and limits](docs/decisions.md).
