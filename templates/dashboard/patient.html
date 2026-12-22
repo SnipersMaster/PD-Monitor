@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}{% load i18n pd %}
+{% block title %}{{ patient.name }}{% endblock %}
+{% block content %}
+{% include "dashboard/patient_head.html" %}
+<dl class="facts"><div><dt>{% translate "Age" %}</dt><dd>{{ age }}</dd></div><div><dt>{% translate "Birth date" %}</dt><dd>{{ patient.birth_date|date:"j M Y" }}</dd></div><div><dt>{% translate "Treatment" %}</dt><dd>{{ patient.get_treatment_type_display }}</dd></div>{% if patient.cycler_model %}<div><dt>{% translate "APD machine model" %}</dt><dd>{{ patient.cycler_model }}</dd></div>{% endif %}<div><dt>{% translate "Access since" %}</dt><dd>{{ link.decided_at|date:"j M Y" }}</dd></div></dl>
+<div class="sides"><div>
+<h2>{% translate "Submissions" %}</h2>
+<form class="filters">
+<label>{% translate "Kind" %} <select name="kind"><option value="">{% translate "All" %}</option>{% for value, label in kinds %}<option value="{{ value }}"{% if value == kind %} selected{% endif %}>{{ value|word }}</option>{% endfor %}</select></label>
+<label>{% translate "Status" %} <select name="status"><option value="">{% translate "All" %}</option>{% for value in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ value|word }}</option>{% endfor %}</select></label>
+<button class="second">{% translate "Show" %}</button></form>
+{% if rows %}<div class="scroll"><table><thead><tr><th>{% translate "Date" %}</th><th>{% translate "Kind" %}</th><th>{% translate "Fluid removed" %}</th><th>{% translate "Sent by" %}</th><th>{% translate "Status" %}</th></tr></thead>
+<tbody>{% for s in rows %}<tr><td><a href="{% url 'doctor:submission' s.pk %}">{% if s.date %}{{ s.date|date:"j M Y" }}{% else %}{{ s.created_at|date:"j M Y" }}{% endif %}</a></td><td>{{ s.kind|word }}</td><td>{% if s.uf_ml is not None %}<bdi>{{ s.uf_ml }} mL</bdi>{% else %}–{% endif %}</td><td>{{ s.sent_by.role|word }}</td><td><span class="tag {{ s.status|tone }}">{{ s.status|word }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% include "web/pages.html" %}{% else %}<p class="empty">{% translate "Nothing here yet." %}</p>{% endif %}
+</div><div>
+<section class="card"><h2>{% translate "Treatment plan" %}</h2>
+{% with plan=plans.0 %}{% if plan %}<p><b>{{ plan.get_treatment_type_display }}</b>, {% blocktranslate with day=plan.starts_on|date:"j M Y" %}from {{ day }}{% endblocktranslate %}</p><p class="text">{{ plan.text }}</p><p class="hint">{{ plan.author|named }}, {{ plan.at|date:"j M Y" }}</p>{% else %}<p class="empty">{% translate "No plan written yet." %}</p>{% endif %}{% endwith %}
+{% if plans|length > 1 %}<details><summary>{% translate "Earlier plans" %}</summary>{% for plan in plans|slice:"1:" %}<p><b>{{ plan.get_treatment_type_display }}</b>, {{ plan.starts_on|date:"j M Y" }}</p><p class="text">{{ plan.text }}</p><p class="hint">{{ plan.author|named }}</p>{% endfor %}</details>{% endif %}
+<details{% if plan_form.errors %} open{% endif %}><summary>{% translate "Write a new plan" %}</summary><form method="post">{% csrf_token %}{% include "web/fields.html" with form=plan_form %}<button name="do" value="plan">{% translate "Save plan" %}</button></form></details></section>
+<section class="card"><h2>{% translate "Notes" %}</h2>{% include "dashboard/notes.html" %}
+<details{% if note_form.errors %} open{% endif %}><summary>{% translate "Write a note" %}</summary><form method="post">{% csrf_token %}{% include "web/fields.html" with form=note_form %}<button name="do" value="note">{% translate "Save note" %}</button></form></details></section>
+{% if changes %}<section class="card"><h2>{% translate "Changes to the profile" %}</h2><ul>{% for c in changes %}<li>{{ c.at|date:"j M Y" }}: {{ c.field|word }}, {{ c.old|default:"–"|word }} → {{ c.new|default:"–"|word }}</li>{% endfor %}</ul></section>{% endif %}
+<form method="post" action="{% url 'doctor:leave' link.pk %}" data-ask="{% translate 'End your access to this patient? Only the patient can give it back.' %}">{% csrf_token %}<button class="danger plain">{% translate "End my access to this patient" %}</button></form>
+</div></div>
+{% endblock %}

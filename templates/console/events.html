@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Events" %}{% endblock %}
+{% block content %}<h1>{% translate "Events" %}</h1>{% include "console/event_table.html" %}{% include "web/pages.html" %}{% endblock %}

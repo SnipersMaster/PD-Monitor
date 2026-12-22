@@ -1,0 +1,2 @@
+{% load i18n %}<h1>{{ patient.name }}</h1>
+<nav class="tabs" aria-label="{{ patient.name }}"><a href="{% url 'doctor:patient' patient.pk %}"{% if tab == "record" %} aria-current="page"{% endif %}>{% translate "Record" %}</a><a href="{% url 'doctor:patient-trends' patient.pk %}"{% if tab == "trends" %} aria-current="page"{% endif %}>{% translate "Trends" %}</a></nav>

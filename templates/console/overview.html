@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n pd %}
+{% block title %}{% translate "Overview" %}{% endblock %}
+{% block content %}<h1>{% translate "Overview" %}</h1>
+<h2>{% translate "Waiting for a decision" %}</h2>
+<dl class="counts"><div><dt>{% translate "Doctors to verify" %}</dt><dd>{% if user.role == "admin" %}<a href="{% url 'console:doctors' %}">{{ counts.doctors_waiting }}</a>{% else %}{{ counts.doctors_waiting }}{% endif %}</dd></div>
+<div><dt>{% translate "Submissions to review" %}</dt><dd>{{ counts.waiting_for_review }}</dd></div>
+<div><dt>{% translate "Waiting for the patient to confirm" %}</dt><dd>{{ counts.waiting_for_patient }}</dd></div>
+<div><dt>{% translate "Open questions to patients" %}</dt><dd>{{ counts.questions_open }}</dd></div>
+<div><dt>{% translate "Access requests" %}</dt><dd>{{ counts.access_requests_waiting }}</dd></div></dl>
+<h2>{% translate "Use" %}</h2>
+<dl class="counts"><div><dt>{% translate "Patients" %}</dt><dd>{{ counts.patients }}</dd></div><div><dt>{% translate "Caregivers" %}</dt><dd>{{ counts.caregivers }}</dd></div><div><dt>{% translate "Verified doctors" %}</dt><dd>{{ counts.doctors_verified }}</dd></div><div><dt>{% translate "Sent in 7 days" %}</dt><dd>{{ counts.sent_this_week }}</dd></div></dl>
+<h2>{% translate "System" %}</h2>
+<dl class="counts"><div><dt>{% translate "Photos waiting to be read" %}</dt><dd>{{ reading.waiting }}</dd>{% if reading.waiting %}<span class="hint">{% blocktranslate %}oldest {{ oldest_wait }} min{% endblocktranslate %}</span>{% endif %}</div>
+<div><dt>{% translate "Photos not read, 30 days" %}</dt><dd>{{ reading.failed }}</dd></div>
+<div><dt>{% translate "Photos stored" %}</dt><dd>{{ counts.photo_bytes|bytes_text }}</dd><span class="hint">{{ counts.photo_count }}</span></div>
+<div><dt>{% translate "Storage used" %}</dt><dd>{{ disk_percent }}%</dd><span class="hint">{{ disk_free|bytes_text }} {% translate "free" %}</span></div>
+<div><dt>{% translate "Last backup" %}</dt><dd>{% if backup %}<span class="tag {% if backup.kind == 'backup_done' %}good{% else %}bad{% endif %}">{{ backup.at|date:"j M H:i" }}</span>{% else %}<span class="tag warn">{% translate "None yet" %}</span>{% endif %}</dd></div>
+<div><dt>{% translate "Messages not delivered, 7 days" %}</dt><dd>{{ counts.deliveries_failed }}</dd></div>
+<div><dt>{% translate "Failed sign-ins, 7 days" %}</dt><dd>{{ counts.failed_sign_ins_this_week }}</dd></div>
+<div><dt>{% translate "Refused access, 7 days" %}</dt><dd>{{ counts.refused_this_week }}</dd></div></dl>
+<h2>{% translate "Latest warnings" %}</h2>{% include "console/event_table.html" with rows=events %}
+{% if workload is not None %}<h2>{% translate "Doctors" %}</h2>{% if workload %}<div class="scroll"><table><thead><tr><th>{% translate "Doctor" %}</th><th>{% translate "Patients" %}</th><th>{% translate "Reviewed in 30 days" %}</th></tr></thead><tbody>{% for d in workload %}<tr><td>{{ d.name }}</td><td>{{ d.patients }}</td><td>{{ d.reviewed }}</td></tr>{% endfor %}</tbody></table></div><p class="hint">{% translate "These numbers show how much work there is, not how well it is done." %}</p>{% else %}<p class="empty">{% translate "No verified doctor yet." %}</p>{% endif %}{% endif %}
+{% endblock %}

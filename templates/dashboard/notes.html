@@ -1,0 +1,9 @@
+{% load i18n pd %}{% for note in notes %}{% with now=note.versions.all.0 %}<article class="note">
+<p class="text">{{ now.text }}</p>
+<p class="hint">{{ note.author|named }}, {{ now.at|date:"j M Y H:i" }} · {% if note.shared_with_patient %}{% translate "The patient can read this" %}{% else %}{% translate "Doctors only" %}{% endif %}</p>
+{% if note.versions.all|length > 1 %}<details><summary>{% translate "Earlier text" %}</summary>{% for old in note.versions.all|slice:"1:" %}<p class="text">{{ old.text }}</p><p class="hint">{{ old.at|date:"j M Y H:i" }}</p>{% endfor %}</details>{% endif %}
+{% if note.author_id == user.pk %}<details><summary>{% translate "Change this note" %}</summary><form method="post" action="{% url 'doctor:note' note.pk %}">{% csrf_token %}
+<textarea name="text" rows="3" maxlength="5000" required aria-label="{% translate 'Note' %}">{{ now.text }}</textarea>
+<div class="field check"><label><input type="checkbox" name="shared"{% if note.shared_with_patient %} checked{% endif %}> <span>{% translate "The patient may read this note" %}</span></label></div>
+<button class="second">{% translate "Save" %}</button></form></details>{% endif %}
+</article>{% endwith %}{% empty %}<p class="empty">{% translate "No notes yet." %}</p>{% endfor %}

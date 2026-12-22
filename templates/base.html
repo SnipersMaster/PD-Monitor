@@ -1,0 +1,52 @@
+{% load i18n static %}{% get_current_language as LANG %}{% get_current_language_bidi as RTL %}<!doctype html>
+<html lang="{{ LANG }}" dir="{% if RTL %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ title }}{% endblock %} · PD Monitor</title>
+<link rel="icon" href="{% static 'web/icon.svg' %}">
+<link rel="stylesheet" href="{% static 'web/style.css' %}">
+<script src="{% static 'web/page.js' %}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{% translate "Skip to the content" %}</a>
+<header>
+  <a class="brand" href="{% url 'home' %}">PD Monitor</a>
+  {% if user.is_authenticated %}
+  <nav aria-label="{% translate 'Main' %}">
+    {% if user.role == "doctor" %}
+    <a href="{% url 'doctor:patients' %}"{% if active == "patients" %} aria-current="page"{% endif %}>{% translate "Patients" %}</a>
+    <a href="{% url 'doctor:review' %}"{% if active == "review" %} aria-current="page"{% endif %}>{% translate "Review" %}</a>
+    <a href="{% url 'doctor:trends' %}"{% if active == "trends" %} aria-current="page"{% endif %}>{% translate "Trends" %}</a>
+    <a href="{% url 'doctor:verification' %}"{% if active == "verification" %} aria-current="page"{% endif %}>{% translate "My verification" %}</a>
+    {% elif user.is_staff_role and user.mfa_enabled %}
+    <a href="{% url 'console:overview' %}"{% if active == "overview" %} aria-current="page"{% endif %}>{% translate "Overview" %}</a>
+    {% if user.role == "admin" %}
+    <a href="{% url 'console:doctors' %}"{% if active == "doctors" %} aria-current="page"{% endif %}>{% translate "Doctors" %}</a>
+    <a href="{% url 'console:accounts' %}"{% if active == "accounts" %} aria-current="page"{% endif %}>{% translate "Accounts" %}</a>
+    <a href="{% url 'console:audit' %}"{% if active == "audit" %} aria-current="page"{% endif %}>{% translate "Audit log" %}</a>
+    <a href="{% url 'console:settings' %}"{% if active == "settings" %} aria-current="page"{% endif %}>{% translate "Settings" %}</a>
+    {% endif %}
+    <a href="{% url 'console:events' %}"{% if active == "events" %} aria-current="page"{% endif %}>{% translate "Events" %}</a>
+    <a href="{% url 'console:reading' %}"{% if active == "reading" %} aria-current="page"{% endif %}>{% translate "Photo reading" %}</a>
+    {% endif %}
+  </nav>
+  <div class="me">
+    {% if user.role == "doctor" %}<a href="{% url 'doctor:notifications' %}">{% translate "Messages" %}{% if unread %} <b class="count">{{ unread }}</b>{% endif %}</a>{% endif %}
+    <a href="{% url 'account' %}">{{ user.name }}</a>
+    <form method="post" action="{% url 'sign-out' %}">{% csrf_token %}<button class="plain">{% translate "Sign out" %}</button></form>
+  </div>
+  {% else %}
+  <form method="post" action="{% url 'set_language' %}" class="me">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <button class="plain" name="language" value="{% if LANG == 'ar' %}en{% else %}ar{% endif %}" lang="{% if LANG == 'ar' %}en{% else %}ar{% endif %}">{% if LANG == "ar" %}English{% else %}العربية{% endif %}</button>
+  </form>
+  {% endif %}
+</header>
+<main id="main"{% block main_class %}{% endblock %}>
+{% for message in messages %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+{% block footer %}{% endblock %}
+</body>
+</html>

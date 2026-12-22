@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n pd %}
+{% block title %}{% translate "Doctors" %}{% endblock %}
+{% block content %}<h1>{% translate "Doctors" %}</h1>
+<nav class="tabs"><a href="?state=waiting"{% if state == "waiting" %} aria-current="page"{% endif %}>{% translate "To check" %}</a><a href="?state=expired"{% if state == "expired" %} aria-current="page"{% endif %}>{% translate "License expired" %}</a><a href="?state=all"{% if state == "all" %} aria-current="page"{% endif %}>{% translate "All" %}</a></nav>
+{% if rows %}<div class="scroll"><table><thead><tr><th>{% translate "Name" %}</th><th>{% translate "Registration" %}</th><th>{% translate "Specialty" %}</th><th>{% translate "Status" %}</th><th>{% translate "License valid until" %}</th></tr></thead><tbody>
+{% for d in rows %}<tr><td><a href="{% url 'console:doctor' d.pk %}">{{ d.legal_name }}</a></td><td><bdi>{{ d.registration_number }}</bdi></td><td>{{ d.specialty }}</td><td><span class="tag {{ d.verification|tone }}">{{ d.verification|word }}</span>{% if d.changed_since_verified %} <span class="tag warn">{% translate "Details changed" %}</span>{% endif %}</td><td>{{ d.license_expires_on|date:"j M Y"|default:"–" }}</td></tr>{% endfor %}</tbody></table></div>{% include "web/pages.html" %}
+{% else %}<p class="empty">{% translate "Nobody here." %}</p>{% endif %}{% endblock %}

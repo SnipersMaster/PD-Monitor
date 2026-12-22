@@ -276,6 +276,11 @@ def start_mfa(user):
     secret = pyotp.random_base32()
     user.set_mfa_secret(secret)
     user.save(update_fields=["mfa_secret"])
+    return mfa_setup(user)
+
+
+def mfa_setup(user):
+    secret = user.get_mfa_secret()
     uri = pyotp.TOTP(secret).provisioning_uri(user.contact, issuer_name="PD Monitor")
     return {"secret": secret, "uri": uri, "qr_svg": qr_svg(uri)}
 

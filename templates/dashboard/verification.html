@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}{% load i18n pd %}
+{% block title %}{% translate "My verification" %}{% endblock %}
+{% block content %}<h1>{% translate "My verification" %}</h1>
+<p><span class="tag {{ profile.verification|tone }}">{{ profile.verification|word }}</span>
+{% if profile.license_expires_on %}{% blocktranslate with day=profile.license_expires_on|date:"j M Y" %}License valid until {{ day }}.{% endblocktranslate %}{% endif %}</p>
+{% if blocked == "license_expired" %}<p class="message warning">{% translate "Your license date has passed, so patient records are closed to you. Send your renewed license." %}</p>{% endif %}
+{% if profile.changed_since_verified %}<p class="message warning">{% translate "You changed your details after you were verified. An administrator will check them. Your access goes on until then." %}</p>{% endif %}
+{% if profile.verification == "incomplete" %}<p>{% translate "Send your license to ask for verification." %}</p>{% elif profile.verification == "pending" %}<p>{% translate "An administrator is checking your documents." %}</p>{% elif last and profile.verification != "verified" %}<p class="text">{{ last.reason }}</p>{% endif %}
+<div class="columns"><section class="card"><h2>{% translate "Documents" %}</h2>
+{% if documents %}<ul>{% for name, at in documents %}<li>{{ name }}, {{ at|date:"j M Y H:i" }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "web/fields.html" with form=document %}<button name="do" value="document">{% translate "Send document" %}</button></form></section>
+<section class="card"><h2>{% translate "Professional details" %}</h2><form method="post">{% csrf_token %}{% include "web/fields.html" with form=details %}<button name="do" value="details">{% translate "Save" %}</button></form></section></div>
+{% endblock %}

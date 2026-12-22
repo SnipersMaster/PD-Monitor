@@ -76,6 +76,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "config.web.context",
             ],
         },
     },
@@ -124,6 +125,7 @@ USE_TZ = True
 
 # ---- Files. Neither folder is ever served by a web server: the application checks access first. ----
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = Path(env("FILES_DIR") or BASE_DIR / "files")
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -212,4 +214,6 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain" if DEBUG else "json"}},
     "root": {"handlers": ["console"], "level": "INFO"},
 }
+# The page for trying the platform out in a browser, with made-up readings. Leave it off in production.
+TEST_PAGE = env_bool("TEST_PAGE", DEBUG)
 METRICS_TOKEN = env("METRICS_TOKEN", "")
