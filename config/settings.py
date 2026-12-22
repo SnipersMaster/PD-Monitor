@@ -26,7 +26,7 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY, or DJANGO_DEBUG=1 for local work.")
     SECRET_KEY = "local-development-only"
 
-SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
+SITE_URL = env("SITE_URL", "http://monkfish-app-c7rmd.ondigitalocean.app:8000").rstrip("/")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
 TRUSTED_PROXIES = int(env("TRUSTED_PROXIES", "0"))  # reverse proxies in front of the application
@@ -151,7 +151,7 @@ CELERY_BEAT_SCHEDULE = {
     "check-health": {"task": "reports.check_health", "schedule": 300},
 }
 # Address the photo-reading worker uses. Nginx never forwards to it.
-INTERNAL_API_URL = env("INTERNAL_API_URL", "http://localhost:8000").rstrip("/")
+INTERNAL_API_URL = env("INTERNAL_API_URL", "http://monkfish-app-c7rmd.ondigitalocean.app:8000").rstrip("/")
 READING_TIMEOUT = timedelta(minutes=5)
 READING_ATTEMPTS = 3
 
