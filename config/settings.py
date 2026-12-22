@@ -166,6 +166,7 @@ EMAIL_USE_TLS = env_bool("EMAIL_TLS", True)
 EMAIL_TIMEOUT = 15
 DEFAULT_FROM_EMAIL = env("EMAIL_FROM", "PD Monitor <no-reply@localhost>")
 # Each provider is a class, so one can be replaced without touching the rest.
+MESSAGES_TO_LOG = DEBUG  # without a provider, write codes to the log instead of refusing to send them
 SMS_PROVIDER = env("SMS_PROVIDER", "notifications.providers.LogSms")
 SMS_HTTP_URL = env("SMS_HTTP_URL", "")
 SMS_HTTP_TOKEN = env("SMS_HTTP_TOKEN", "")
@@ -216,4 +217,5 @@ LOGGING = {
 }
 # The page for trying the platform out in a browser, with made-up readings. Leave it off in production.
 TEST_PAGE = env_bool("TEST_PAGE", DEBUG)
+TRIAL = False  # config/settings_trial.py
 METRICS_TOKEN = env("METRICS_TOKEN", "")

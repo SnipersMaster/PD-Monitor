@@ -8,4 +8,5 @@ tests
 docs
 deploy/*
 !deploy/gunicorn.py
+!deploy/trial.sh
 __pycache__

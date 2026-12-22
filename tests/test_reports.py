@@ -1,11 +1,13 @@
 import csv
 import io
 from datetime import datetime, timedelta
+from unittest.mock import patch
 
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import override_settings
 from django.utils import timezone
 
+from accounts.models import User
 from audit.models import SystemEvent
 from reading.models import ReadingJob
 from records.models import Photo
@@ -87,3 +89,14 @@ class HealthTests(Base):
         self.assertEqual((fields["Fill volume"]["right_percent"], fields["Drain volume"]["wrong_unflagged"]), (100, 1))
         self.assertEqual(data.overview()["sent_this_week"], 1)
         self.assertEqual(data.overview()["photo_count"], Photo.objects.count())
+
+
+class DemoTests(Base):
+    def test_only_a_trial_or_local_work_gets_the_made_up_people(self):
+        with self.assertRaises(CommandError):
+            call_command("demo", stdout=io.StringIO())
+        with override_settings(TRIAL=True), patch("records.management.commands.demo.PASSWORD", "chosen for this trial"):
+            out = io.StringIO()
+            call_command("demo", stdout=out)
+        self.assertNotIn("chosen", out.getvalue())  # the log of a trial must not hold its password
+        self.assertTrue(User.objects.get(contact="patient1@example.com").check_password("chosen for this trial"))

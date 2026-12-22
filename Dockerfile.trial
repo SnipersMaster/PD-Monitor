@@ -1,0 +1,12 @@
+# Everything in one container with made-up data, for trying the platform out. See README.md. Not for real readings.
+FROM python:3.13-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+COPY requirements.txt requirements-reader.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-reader.txt
+COPY . .
+RUN DJANGO_DEBUG=1 python manage.py collectstatic --noinput -v0 && useradd --uid 10001 --no-create-home app
+USER app
+ENV FILES_DIR=/tmp/files
+EXPOSE 8080
+CMD ["sh", "deploy/trial.sh"]

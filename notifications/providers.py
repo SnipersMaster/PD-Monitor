@@ -18,7 +18,7 @@ class LogSms:
     """For development: writes the message to the log instead of sending it."""
 
     def send(self, address, text):
-        if settings.DEBUG:
+        if settings.MESSAGES_TO_LOG:
             logger.info("SMS to %s: %s", address, text)
         else:
             raise RuntimeError("No SMS provider is set up.")
@@ -35,7 +35,7 @@ class HttpSms:
 
 class LogPush:
     def send(self, token, text, data):
-        if settings.DEBUG:
+        if settings.MESSAGES_TO_LOG:
             logger.info("Push: %s", text)
         else:
             raise RuntimeError("No push provider is set up.")
@@ -66,6 +66,6 @@ class FcmPush:
 
 class Email:
     def send(self, address, text):
-        if settings.EMAIL_BACKEND.endswith("console.EmailBackend") and not settings.DEBUG:
+        if settings.EMAIL_BACKEND.endswith("console.EmailBackend") and not settings.MESSAGES_TO_LOG:
             raise RuntimeError("No mail server is set up.")  # codes must not end up in the log
         send_mail("PD Monitor", text, None, [address])

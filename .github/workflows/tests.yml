@@ -31,3 +31,15 @@ jobs:
         with: {python-version: "3.13", cache: pip}
       - run: pip install -r requirements-reader.txt
       - run: python -m unittest reader.tests
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -f Dockerfile.trial -t trial .
+      - run: docker run -d --name trial --memory 1g -p 8080:8080 -e TRIAL_PASSWORD=only-for-this-test trial
+      - run: curl -fsS --retry 30 --retry-delay 2 --retry-all-errors localhost:8080/health/live
+      - run: |
+          curl -fsS localhost:8080/api/v1/account/sign-in -H 'X-Forwarded-Proto: https' -H 'Content-Type: application/json' \
+            -d '{"contact": "patient1@example.com", "password": "only-for-this-test"}' -o /dev/null
+      - if: always()
+        run: docker logs trial

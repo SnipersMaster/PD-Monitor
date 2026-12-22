@@ -1,5 +1,6 @@
 """Made-up people and readings, for trying the platform out."""
 
+import os
 import random
 import uuid
 from datetime import timedelta
@@ -15,21 +16,22 @@ from care.models import Patient
 from records import services as records
 from records.models import Submission
 
-PASSWORD = "try the platform"
+PASSWORD = os.environ.get("TRIAL_PASSWORD") or "try the platform"
 
 
 class Command(BaseCommand):
-    help = f"Fill an empty local database with made-up accounts. Password of all of them: {PASSWORD!r}"
+    help = "Fill an empty local database with made-up accounts, which all share one password"
 
     def handle(self, **options):
-        if not settings.DEBUG:
-            raise CommandError("Only for local work, because everybody knows these passwords.")
+        if not (settings.DEBUG or settings.TRIAL):
+            raise CommandError("Only for local work and trials, because the accounts share a password.")
         if User.objects.exists():
             raise CommandError("The database already has accounts.")
         with transaction.atomic():
             self.fill()
-        self.stdout.write(f"admin@example.com, doctor@example.com, new-doctor@example.com, patient1@example.com to "
-                          f"patient3@example.com, caregiver@example.com. Password: {PASSWORD}")
+        shown = "the one in TRIAL_PASSWORD" if settings.TRIAL else PASSWORD
+        self.stdout.write("admin@example.com, doctor@example.com, new-doctor@example.com, patient1@example.com to "
+                          f"patient3@example.com, caregiver@example.com. Password: {shown}")
 
     def user(self, name, role, contact, **fields):
         user = User(name=name, role=role, contact=contact, status="active", contact_verified_at=timezone.now(), **fields)

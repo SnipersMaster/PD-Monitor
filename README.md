@@ -30,6 +30,14 @@ python manage.py runserver
 
 Without Redis a photo is read while the request waits, which takes a few seconds.
 
+## Show it to people: a trial on DigitalOcean
+
+[![Deploy to DO](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/SnipersMaster/PD-Monitor/tree/claude/project-thread-xho6hd)
+
+The button starts one small server with the made-up people above. Choose a long `TRIAL_PASSWORD`: all of them share it.
+Codes for new accounts appear in the app's Runtime Logs. **Everything entered is lost whenever the trial restarts,
+and it must never hold real readings.** Running it properly is described in [docs/operations.md](docs/operations.md).
+
 ## Tests
 
 ```sh

@@ -1,6 +1,7 @@
 """Reads text from a picture with the PP-OCR models, which are packaged with rapidocr.
 Nothing leaves the machine and nothing is downloaded."""
 
+import os
 import time
 from functools import cache
 from importlib.metadata import version
@@ -20,6 +21,7 @@ class Unreadable(Exception):
 
 @cache
 def _engine():
+    os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # onnxruntime would report its use to Microsoft
     from rapidocr import RapidOCR
 
     return RapidOCR()
