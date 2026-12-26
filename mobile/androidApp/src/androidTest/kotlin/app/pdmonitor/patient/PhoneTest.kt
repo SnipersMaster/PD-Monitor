@@ -76,7 +76,7 @@ class PhoneTest {
         type(0, contact)
         type(1, "try the platform")
         picture("sign-in")
-        find(By.text("Sign in").clickable(true).enabled(true)).click()
+        phone.findObjects(By.text("Sign in")).last().click() // the first one is the heading
         find(By.textContains("Send new readings"))
         allowMessages()
     }
