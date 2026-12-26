@@ -32,7 +32,7 @@ final class PhoneTest: XCTestCase {
 
     private func type(_ label: String, _ text: String) {
         tap(label)
-        app.typeText(text)
+        app.typeText(text + "\n") // return closes the keyboard
     }
 
     private func picture(_ name: String) {
@@ -44,7 +44,8 @@ final class PhoneTest: XCTestCase {
 
     func testAPhotoIsReadAndTypedReadingsAreSent() {
         type("Email or mobile number", "patient1@example.com")
-        type("Password", "try the platform\n")
+        type("Password", "try the platform")
+        tap("Sign in")
         _ = find("Send new readings")
         picture("home")
 
@@ -54,7 +55,7 @@ final class PhoneTest: XCTestCase {
         let photos = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'"))
         XCTAssert(photos.firstMatch.waitForExistence(timeout: 40))
         photos.element(boundBy: photos.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        app.buttons["Add"].tap()
+        app.buttons.matching(NSPredicate(format: "label IN {'Add', 'Done'}")).firstMatch.tap()
         _ = find("Send photos")
         picture("photo")
         tap("Send photos")

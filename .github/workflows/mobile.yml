@@ -42,6 +42,8 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
           disable-animations: true
           working-directory: mobile
           script: sh androidApp/test-on-phone.sh
@@ -77,6 +79,7 @@ jobs:
             | tee "$RUNNER_TEMP/test.log"
         working-directory: mobile/iosApp
       - name: Build for a real iPhone, without a signature
+        if: ${{ !cancelled() }}
         run: |
           xcodebuild build -quiet -project PDMonitor.xcodeproj -scheme PDMonitor -configuration Release -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO
