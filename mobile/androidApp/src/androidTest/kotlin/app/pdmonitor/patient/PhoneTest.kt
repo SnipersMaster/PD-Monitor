@@ -1,6 +1,7 @@
 package app.pdmonitor.patient
 
 import android.content.Intent
+import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -12,7 +13,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.regex.Pattern
 import org.junit.After
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,17 +29,19 @@ class PhoneTest {
     private val app = instrumentation.targetContext
 
     private fun find(what: BySelector): UiObject2 {
-        phone.waitForOthers()
-        phone.wait(Until.hasObject(what), WAIT)
-        val found = phone.findObject(what)
-        if (found == null) picture("missing")
-        assertNotNull("$what is not on the screen, but: ${onScreen()}", found)
-        return found
+        val end = SystemClock.uptimeMillis() + WAIT
+        while (SystemClock.uptimeMillis() < end) {
+            phone.wait(Until.findObject(what), 1_000)?.let { return it }
+            answerAndroid()
+        }
+        picture("missing")
+        throw AssertionError("$what is not on the screen, but: ${onScreen()}")
     }
 
-    /** On a slow emulator Android asks about its own apps: "Pixel Launcher isn't responding". */
-    private fun UiDevice.waitForOthers() {
-        if (hasObject(By.textContains("isn't responding"))) findObject(By.text("Wait"))?.click()
+    /** Questions of Android itself: about notifications, and about its own apps when the emulator is slow. */
+    private fun answerAndroid() {
+        phone.findObject(By.text("Allow"))?.click()
+        if (phone.hasObject(By.textContains("isn't responding"))) phone.findObject(By.text("Wait"))?.click()
     }
 
     private fun onScreen() = ByteArrayOutputStream().also { phone.dumpWindowHierarchy(it) }.toString()
@@ -71,11 +74,6 @@ class PhoneTest {
     private fun open() {
         app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         phone.wait(Until.hasObject(By.pkg(app.packageName)), WAIT)
-    }
-
-    private fun allowMessages() {
-        phone.wait(Until.findObject(By.text("Allow")), 5_000)?.click()
-        phone.waitForIdle()
     }
 
     private fun signIn(contact: String) {
@@ -131,15 +129,14 @@ class PhoneTest {
         type(3, "81")
         picture("typing")
         tapBelow("These values are right. Send.")
-        find(By.text(Pattern.compile("Saved on this phone|Your readings were sent")))
-        picture("sent")
-        allowMessages()
+        find(By.text("Saved on this phone"))
+        picture("saved")
         tap("Done")
         phone.executeShellCommand("svc wifi enable")
         phone.executeShellCommand("svc data enable")
         open()
         find(By.textContains("Send new readings"))
-        phone.wait(Until.gone(By.textContains("Waiting for a connection")), 60_000)
+        assertTrue("Still waiting", phone.wait(Until.gone(By.textContains("Waiting for a connection")), 90_000))
         picture("later")
         tap("Readings")
         find(By.textContains("Blood pressure"))

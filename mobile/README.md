@@ -51,10 +51,10 @@ Start the server with made-up people first (`python manage.py demo`, see the mai
 
 ```sh
 PD_SERVER=http://localhost:8000 ./gradlew :core:jvmTest :screens:jvmTest   # without a phone
-sh androidApp/test-on-phone.sh                                             # on a connected phone or emulator
+sh androidApp/test-on-phone.sh                                             # on an Android emulator
 ```
 
-`PD_PICTURES=<folder>` keeps pictures of the pages. The question in the made-up data can be answered once, so make
+For the emulator start the server with `DJANGO_ALLOWED_HOSTS=localhost,10.0.2.2`. `PD_PICTURES=<folder>` keeps pictures of the pages. The question in the made-up data can be answered once, so make
 the data again before the next run. `iosApp/Tests` does the same in an iPhone simulator.
 
 ## Good to know

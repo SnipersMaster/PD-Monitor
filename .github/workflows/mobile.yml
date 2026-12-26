@@ -6,6 +6,7 @@ on:
 permissions: {contents: read}
 env:
   DJANGO_DEBUG: "1"
+  DJANGO_ALLOWED_HOSTS: localhost,10.0.2.2 # the second is this computer for an Android emulator
   PD_SERVER: http://localhost:8000
 jobs:
   shared:
@@ -30,13 +31,13 @@ jobs:
       - uses: ./.github/actions/mobile
       - run: ./gradlew :androidApp:assembleRelease :androidApp:lintRelease :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
         working-directory: mobile
-        env: {PD_APP_SERVER: "http://localhost:8000"}
+        env: {PD_APP_SERVER: "http://10.0.2.2:8000"}
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        env: {PD_APP_SERVER: "http://localhost:8000"}
+        env: {PD_APP_SERVER: "http://10.0.2.2:8000"}
         with:
           api-level: 35
           arch: x86_64
