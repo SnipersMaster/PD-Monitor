@@ -28,11 +28,17 @@ class PhoneTest {
     private val app = instrumentation.targetContext
 
     private fun find(what: BySelector): UiObject2 {
+        phone.waitForOthers()
         phone.wait(Until.hasObject(what), WAIT)
         val found = phone.findObject(what)
         if (found == null) picture("missing")
         assertNotNull("$what is not on the screen, but: ${onScreen()}", found)
         return found
+    }
+
+    /** On a slow emulator Android asks about its own apps: "Pixel Launcher isn't responding". */
+    private fun UiDevice.waitForOthers() {
+        if (hasObject(By.textContains("isn't responding"))) findObject(By.text("Wait"))?.click()
     }
 
     private fun onScreen() = ByteArrayOutputStream().also { phone.dumpWindowHierarchy(it) }.toString()
