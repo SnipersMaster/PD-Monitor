@@ -1,0 +1,138 @@
+package app.pdmonitor.patient
+
+import android.content.Intent
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import java.io.File
+import java.util.regex.Pattern
+import org.junit.After
+import org.junit.Assert.assertNotNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Uses the installed app on a phone or emulator, as a person would. Needs a server filled by `manage.py demo` at
+ * the address the app was built for, and sample photos in the phone's gallery. See mobile/README.md.
+ */
+@RunWith(AndroidJUnit4::class)
+class PhoneTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val phone = UiDevice.getInstance(instrumentation)
+    private val app = instrumentation.targetContext
+
+    private fun find(what: BySelector): UiObject2 {
+        phone.wait(Until.hasObject(what), WAIT)
+        val found = phone.findObject(what)
+        if (found == null) picture("missing")
+        assertNotNull("$what is not on the screen", found)
+        return found
+    }
+
+    private fun tap(text: String) = find(By.text(text)).click()
+
+    /** For what may be further down on the page. */
+    private fun tapBelow(text: String) {
+        repeat(8) {
+            if (phone.hasObject(By.text(text))) return tap(text)
+            phone.swipe(phone.displayWidth / 2, phone.displayHeight * 2 / 3, phone.displayWidth / 2, phone.displayHeight / 3, 30)
+            phone.waitForIdle()
+        }
+        tap(text)
+    }
+
+    private fun type(field: Int, text: String) {
+        phone.wait(Until.hasObject(By.clazz("android.widget.EditText")), WAIT)
+        phone.findObjects(By.clazz("android.widget.EditText"))[field].text = text
+        phone.waitForIdle()
+    }
+
+    private fun picture(name: String) {
+        val folder = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
+        phone.waitForIdle()
+        phone.takeScreenshot(File(folder, "android-$name.png"))
+    }
+
+    private fun open() {
+        app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        phone.wait(Until.hasObject(By.pkg(app.packageName)), WAIT)
+    }
+
+    private fun allowMessages() {
+        phone.wait(Until.findObject(By.text("Allow")), 5_000)?.click()
+        phone.waitForIdle()
+    }
+
+    private fun signIn(contact: String) {
+        type(0, contact)
+        type(1, "try the platform")
+        picture("sign-in")
+        find(By.text("Sign in").clickable(true).enabled(true)).click()
+        find(By.textContains("Send new readings"))
+        allowMessages()
+    }
+
+    @Before
+    fun start() = open()
+
+    @After
+    fun signOut() {
+        phone.executeShellCommand("svc wifi enable")
+        phone.executeShellCommand("svc data enable")
+        // Leaves the page that a failed test stopped on.
+        open()
+        if (!phone.hasObject(By.text("Settings"))) return
+        tap("Settings")
+        tapBelow("Sign out")
+        find(By.text("Password"))
+    }
+
+    @Test
+    fun aPhotoIsReadAndCheckedOnThePhone() {
+        signIn("patient1@example.com")
+        picture("home")
+        tapBelow("Your exchanges of one day")
+        tap("Choose from my photos")
+        find(By.desc(Pattern.compile("(?i)photo taken.*"))).click()
+        phone.wait(Until.findObject(By.text(Pattern.compile("(?i)(add|done).*"))), 5_000)?.click()
+        picture("photo")
+        tapBelow("Send photos")
+        find(By.textContains("Compare every value"))
+        picture("check")
+    }
+
+    @Test
+    fun readingsWrittenWithoutAConnectionAreSentLater() {
+        signIn("patient2@example.com")
+        phone.executeShellCommand("svc wifi disable")
+        phone.executeShellCommand("svc data disable")
+        tapBelow("From your home devices")
+        tap("Type the values")
+        find(By.textContains("Leave a box empty"))
+        type(0, "128")
+        type(1, "81")
+        picture("typing")
+        tapBelow("These values are right. Send.")
+        find(By.text(Pattern.compile("Saved on this phone|Your readings were sent")))
+        picture("sent")
+        tap("Done")
+        phone.executeShellCommand("svc wifi enable")
+        phone.executeShellCommand("svc data enable")
+        open()
+        find(By.textContains("Send new readings"))
+        phone.wait(Until.gone(By.textContains("Waiting for a connection")), 60_000)
+        picture("later")
+        tap("Readings")
+        find(By.textContains("Blood pressure"))
+        picture("history")
+    }
+
+    private companion object {
+        const val WAIT = 40_000L
+    }
+}

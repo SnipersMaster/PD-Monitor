@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">PD Monitor</string>
+    <color name="page">#F3F4F6</color>
+    <color name="main">#1F4E79</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorPrimary">@color/main</item>
+    </style>
+</resources>

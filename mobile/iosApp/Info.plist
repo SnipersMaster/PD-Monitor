@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>PD Monitor</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ar</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>PD Monitor uses the camera when you take a photo of your readings.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Only for a server on the same computer or home network. Every other address needs https. -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>PDServer</key>
+	<string>$(PD_APP_SERVER)</string>
+	<key>UILaunchScreen</key>
+	<dict/>
+</dict>
+</plist>

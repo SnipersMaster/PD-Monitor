@@ -1,0 +1,17 @@
+name: Prepare for the patient app
+description: Java, Gradle and a local server with made-up people
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with: {python-version: "3.13", cache: pip}
+    - uses: actions/setup-java@v6
+      with: {distribution: temurin, java-version: "21"}
+    - uses: gradle/actions/setup-gradle@v6
+    - shell: bash
+      run: |
+        pip install -q -r requirements.txt -r requirements-reader.txt
+        python manage.py migrate -v0
+        python manage.py demo > /dev/null
+        nohup python manage.py runserver --noreload 8000 > server.log 2>&1 &
+        curl -fsS --retry 30 --retry-delay 1 --retry-all-errors localhost:8000/health/live
