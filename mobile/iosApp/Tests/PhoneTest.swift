@@ -54,12 +54,8 @@ final class PhoneTest: XCTestCase {
         tap("Choose from my photos")
         let photos = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'"))
         XCTAssert(photos.firstMatch.waitForExistence(timeout: 40))
-        // The simulator brings old photos of its own. The sample was added today.
-        let year = String(Calendar.current.component(.year, from: Date()))
-        print(photos.allElementsBoundByIndex.map(\.label))
-        let sample = photos.matching(NSPredicate(format: "label CONTAINS %@", year)).firstMatch
-        XCTAssert(sample.waitForExistence(timeout: 10))
-        sample.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        // The newest photo comes first: the sample. The simulator brings older ones of its own.
+        photos.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         app.buttons.matching(NSPredicate(format: "label IN {'Add', 'Done'}")).firstMatch.tap()
         _ = find("Send photos")
         picture("photo")
