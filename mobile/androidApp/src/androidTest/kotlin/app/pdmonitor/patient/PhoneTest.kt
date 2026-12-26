@@ -84,7 +84,6 @@ class PhoneTest {
         picture("sign-in")
         phone.findObjects(By.text("Sign in")).last().click() // the first one is the heading
         find(By.textContains("Send new readings"))
-        allowMessages()
     }
 
     @Before
@@ -134,6 +133,7 @@ class PhoneTest {
         tapBelow("These values are right. Send.")
         find(By.text(Pattern.compile("Saved on this phone|Your readings were sent")))
         picture("sent")
+        allowMessages()
         tap("Done")
         phone.executeShellCommand("svc wifi enable")
         phone.executeShellCommand("svc data enable")
