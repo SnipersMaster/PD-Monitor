@@ -1,0 +1,4 @@
+{% extends "dashboard/base.html" %}{% load i18n %}
+{% block title %}{% translate "Messages" %}{% endblock %}
+{% block content %}<div class="head"><h1>{% translate "Messages" %}</h1>{% if unread %}<form method="post">{% csrf_token %}<button class="second">{% translate "Mark all as read" %}</button></form>{% endif %}</div>
+<ul class="plainlist">{% for note in rows %}<li{% if not note.read_at %} class="new"{% endif %}>{% if note.resource_type == "submission" %}<a href="{% url 'doctor:submission' note.resource_id %}">{{ note.text }}</a>{% else %}{{ note.text }}{% endif %} <span class="hint">{{ note.at|date:"j M Y H:i" }}</span></li>{% empty %}<li class="empty">{% translate "No messages." %}</li>{% endfor %}</ul>{% include "web/pages.html" %}{% endblock %}

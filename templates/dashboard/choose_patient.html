@@ -1,0 +1,4 @@
+{% extends "dashboard/base.html" %}{% load i18n %}
+{% block title %}{% translate "Trends" %}{% endblock %}
+{% block content %}<h1>{% translate "Trends" %}</h1><p>{% translate "Choose a patient." %}</p>
+<ul>{% for p in rows %}<li><a href="{% url 'doctor:patient-trends' p.pk %}">{{ p.name }}</a></li>{% empty %}<li class="empty">{% translate "No patient has given you access yet. Ask a patient for a code from their app." %}</li>{% endfor %}</ul>{% endblock %}

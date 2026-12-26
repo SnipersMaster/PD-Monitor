@@ -1,0 +1,12 @@
+.git
+.github
+.env
+*.sqlite3
+files
+staticfiles
+tests
+docs
+deploy/*
+!deploy/gunicorn.py
+!deploy/trial.sh
+__pycache__

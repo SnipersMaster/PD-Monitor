@@ -1,0 +1,39 @@
+server_tokens off;
+limit_req_zone $binary_remote_addr zone=signing:10m rate=2r/s;
+
+server {
+    listen 80 default_server;
+    return 301 https://${DOMAIN}$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+    ssl_certificate /etc/nginx/certificates/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certificates/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 16m;
+    # Addresses can hold record numbers, so the web server keeps no list of visits. The audit log does.
+    access_log off;
+
+    # Only for the photo reader, the monitoring and the server itself. They do not come through here.
+    location ~ ^/(internal|metrics|health/ready) { return 404; }
+
+    location /console/ {
+        allow ${CONSOLE_NETWORK};
+        deny all;
+        include /etc/nginx/conf.d/proxy.inc;
+        proxy_pass http://web:8000;
+    }
+    location ~ ^/(sign-in|register|verify|forgot|reset|api/v1/account/) {
+        limit_req zone=signing burst=20 nodelay;
+        limit_req_status 429;
+        include /etc/nginx/conf.d/proxy.inc;
+        proxy_pass http://web:8000;
+    }
+    location / {
+        include /etc/nginx/conf.d/proxy.inc;
+        proxy_pass http://web:8000;
+    }
+}

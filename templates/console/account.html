@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n pd %}
+{% block title %}{{ account.name }}{% endblock %}
+{% block content %}<div class="head"><h1>{{ account.name }}</h1><span class="tag {{ account.status|tone }}">{% if account.status == "pending" %}{% translate "Address not confirmed" %}{% else %}{{ account.status|word }}{% endif %}</span></div>
+<dl class="facts"><div><dt>{% translate "Number" %}</dt><dd>{{ account.pk }}</dd></div><div><dt>{% translate "Role" %}</dt><dd>{{ account.role|word }}</dd></div><div><dt>{% translate "Contact" %}</dt><dd><bdi>{{ account.contact }}</bdi></dd></div><div><dt>{% translate "Two-step sign-in" %}</dt><dd>{{ account.mfa_enabled|yesno:_("On,Off") }}</dd></div><div><dt>{% translate "Phones signed in" %}</dt><dd>{{ phones }}</dd></div></dl>
+<div class="sides"><div><h2>{% translate "History" %}</h2><div class="scroll"><table><tbody>{% for e in events %}<tr><td>{{ e.at|date:"j M Y H:i" }}</td><td>{{ e.event }}</td><td>{{ e.by.name|default:"" }}</td><td>{{ e.reason }}</td></tr>{% endfor %}</tbody></table></div>
+<p><a href="{% url 'console:audit' %}?account={{ account.pk }}">{% translate "Audit log of this account" %}</a></p></div>
+{% if account.status != "closed" %}<section class="card"><h2>{% translate "Change this account" %}</h2><form method="post">{% csrf_token %}{% include "web/fields.html" %}
+<p>{% if account.status == "active" and account.pk != user.pk %}<button name="do" value="suspend" class="danger">{% translate "Suspend" %}</button>{% elif account.status == "suspended" %}<button name="do" value="reactivate">{% translate "Reactivate" %}</button>{% endif %}
+<button name="do" value="sessions" class="second">{% translate "Sign out everywhere" %}</button></p>
+{% if account.mfa_enabled %}<p><button name="do" value="mfa" class="second">{% translate "Reset two-step sign-in" %}</button></p><p class="hint">{% translate "Only after you have made sure who is asking." %}</p>{% endif %}</form></section>{% endif %}</div>{% endblock %}

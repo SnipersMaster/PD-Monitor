@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Recovery codes" %}{% endblock %}
+{% block main_class %} class="narrow"{% endblock %}
+{% block content %}
+<h1>{% translate "Two-step sign-in is on" %}</h1>
+<p>{% translate "Write these codes down and keep them safe. Each one lets you in once if you lose your phone. They are not shown again." %}</p>
+<ul class="codes" dir="ltr">{% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul>
+<p><a class="button" href="{% url 'home' %}">{% translate "I have written them down" %}</a></p>
+{% endblock %}

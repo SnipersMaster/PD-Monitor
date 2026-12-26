@@ -1,0 +1,1485 @@
+# Arabic texts. Written by Claude; to be checked by a native-speaking clinician.
+msgid ""
+msgstr ""
+"Project-Id-Version: PD Monitor\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 18:07+0400\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Enter an email address, or a mobile number with its country code."
+msgstr "أدخل بريدًا إلكترونيًا أو رقم هاتف محمول مع رمز الدولة."
+
+msgid "The file is too large."
+msgstr "الملف كبير جدًا."
+
+msgid "The file is empty."
+msgstr "الملف فارغ."
+
+msgid "This is not a usable JPEG, PNG or WebP picture."
+msgstr "هذه ليست صورة صالحة بصيغة JPEG أو PNG أو WebP."
+
+msgid "Email or mobile number"
+msgstr "البريد الإلكتروني أو رقم الهاتف المحمول"
+
+msgid "At least 10 characters."
+msgstr "10 أحرف على الأقل."
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Code from your authenticator app"
+msgstr "الرمز من تطبيق المصادقة"
+
+msgid "Or one of your recovery codes."
+msgstr "أو أحد رموز الاسترداد."
+
+msgid "Full legal name"
+msgstr "الاسم القانوني الكامل"
+
+msgid "Professional registration number"
+msgstr "رقم التسجيل المهني"
+
+msgid "Specialty"
+msgstr "التخصص"
+
+msgid "Hospitals or clinics"
+msgstr "المستشفيات أو العيادات"
+
+msgid "One on each line, five at most."
+msgstr "واحد في كل سطر، خمسة كحد أقصى."
+
+msgid "Enter one to five names."
+msgstr "أدخل من اسم واحد إلى خمسة أسماء."
+
+msgid ""
+"Also send me alerts by SMS, email or push message. These pass through companies that may be outside Oman, "
+"and never hold health information."
+msgstr ""
+"أرسلوا لي أيضًا تنبيهات بالرسائل النصية أو البريد الإلكتروني أو الإشعارات. تمر هذه عبر شركات قد تكون خارج "
+"عُمان، ولا تحتوي أبدًا على معلومات صحية."
+
+msgid "Code we sent you"
+msgstr "الرمز الذي أرسلناه إليك"
+
+msgid "New password"
+msgstr "كلمة المرور الجديدة"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Send me alerts by SMS, email or push message as well"
+msgstr "أرسلوا لي التنبيهات أيضًا بالرسائل النصية أو البريد الإلكتروني أو الإشعارات"
+
+msgid "Current password"
+msgstr "كلمة المرور الحالية"
+
+msgid "New email or mobile number"
+msgstr "البريد الإلكتروني أو رقم الهاتف الجديد"
+
+msgid "License"
+msgstr "الترخيص"
+
+msgid "Specialty certificate"
+msgstr "شهادة التخصص"
+
+msgid "Identity document"
+msgstr "وثيقة الهوية"
+
+msgid "Other document"
+msgstr "وثيقة أخرى"
+
+msgid "Kind of document"
+msgstr "نوع الوثيقة"
+
+msgid "File"
+msgstr "الملف"
+
+msgid "A PDF or a picture."
+msgstr "ملف PDF أو صورة."
+
+msgid "Check this date."
+msgstr "تحقق من هذا التاريخ."
+
+#, python-format
+msgid "Patients must be at least %(age)s years old."
+msgstr "يجب ألا يقل عمر المريض عن %(age)s سنة."
+
+msgid "This field is required."
+msgstr "هذا الحقل مطلوب."
+
+msgid "That code is wrong or too old. Ask for a new one."
+msgstr "هذا الرمز خاطئ أو قديم. اطلب رمزًا جديدًا."
+
+msgid "This account is already confirmed. Sign in."
+msgstr "تم تأكيد هذا الحساب من قبل. سجّل الدخول."
+
+msgid "Too many tries. Wait 15 minutes, or reset your password."
+msgstr "محاولات كثيرة. انتظر 15 دقيقة أو أعد تعيين كلمة المرور."
+
+msgid "Wrong contact or password."
+msgstr "بيانات الاتصال أو كلمة المرور خاطئة."
+
+msgid "Confirm your contact address first."
+msgstr "أكّد عنوان الاتصال أولًا."
+
+msgid "This account is suspended. Contact the platform administrator."
+msgstr "هذا الحساب موقوف. تواصل مع مدير المنصة."
+
+msgid "Enter the code from your authenticator app."
+msgstr "أدخل الرمز من تطبيق المصادقة."
+
+msgid "That code is wrong or already used."
+msgstr "هذا الرمز خاطئ أو سبق استخدامه."
+
+msgid "Sign in again."
+msgstr "سجّل الدخول مرة أخرى."
+
+msgid "Your current password is wrong."
+msgstr "كلمة المرور الحالية خاطئة."
+
+msgid "Two-step sign-in is already on."
+msgstr "تسجيل الدخول بخطوتين مفعّل من قبل."
+
+msgid "Two-step sign-in is required for this account."
+msgstr "تسجيل الدخول بخطوتين إلزامي لهذا الحساب."
+
+msgid "You cannot suspend your own account."
+msgstr "لا يمكنك إيقاف حسابك."
+
+msgid "Only an active account can be suspended."
+msgstr "يمكن إيقاف الحساب النشط فقط."
+
+msgid "Only a suspended account can be reactivated."
+msgstr "يمكن إعادة تفعيل الحساب الموقوف فقط."
+
+msgid "This doctor has not sent any documents yet."
+msgstr "لم يرسل هذا الطبيب أي وثائق بعد."
+
+msgid "Enter the register you checked and a license expiry date that has not passed."
+msgstr "أدخل السجل الذي راجعته وتاريخ انتهاء ترخيص لم يمضِ."
+
+msgid "Administrators sign in on the web console."
+msgstr "يسجّل المديرون الدخول من لوحة الإدارة على الويب."
+
+msgid "We sent you a code."
+msgstr "أرسلنا إليك رمزًا."
+
+msgid "Register as a doctor"
+msgstr "التسجيل كطبيب"
+
+msgid "Register"
+msgstr "تسجيل"
+
+msgid ""
+"After you confirm your contact address you send your license. An administrator checks it before you can ask "
+"for access to any patient."
+msgstr "بعد تأكيد عنوان الاتصال ترسل ترخيصك، ويراجعه أحد المديرين قبل أن تتمكن من طلب الوصول إلى أي مريض."
+
+msgid "If this account is waiting for a code, we sent a new one."
+msgstr "إذا كان هذا الحساب ينتظر رمزًا فقد أرسلنا رمزًا جديدًا."
+
+msgid "If this address has an account, we sent it a code."
+msgstr "إذا كان لهذا العنوان حساب فقد أرسلنا إليه رمزًا."
+
+msgid "Forgot your password"
+msgstr "نسيت كلمة المرور"
+
+msgid "Send a code"
+msgstr "إرسال رمز"
+
+msgid "Your password is changed. Sign in."
+msgstr "تم تغيير كلمة المرور. سجّل الدخول."
+
+msgid "Choose a new password"
+msgstr "اختر كلمة مرور جديدة"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Your password is changed. Other devices are signed out."
+msgstr "تم تغيير كلمة المرور، وتم تسجيل الخروج من الأجهزة الأخرى."
+
+msgid "We sent a code to the new address."
+msgstr "أرسلنا رمزًا إلى العنوان الجديد."
+
+msgid "Your contact address is changed."
+msgstr "تم تغيير عنوان الاتصال."
+
+msgid "Two-step sign-in is off."
+msgstr "تم إيقاف تسجيل الدخول بخطوتين."
+
+msgid "All other devices are signed out."
+msgstr "تم تسجيل الخروج من جميع الأجهزة الأخرى."
+
+msgid "Your account cannot ask for access to patients yet."
+msgstr "لا يمكن لحسابك طلب الوصول إلى المرضى بعد."
+
+msgid "Say which of your organizations you are asking from."
+msgstr "حدّد المؤسسة التي تطلب باسمها."
+
+msgid "This code is wrong, used or too old. Ask the patient for a new one."
+msgstr "هذا الرمز خاطئ أو مستخدم أو قديم. اطلب من المريض رمزًا جديدًا."
+
+msgid "You already have access to this patient, or asked for it."
+msgstr "لديك وصول إلى هذا المريض أو سبق أن طلبته."
+
+msgid "This request is no longer waiting for an answer."
+msgstr "لم يعد هذا الطلب بانتظار رد."
+
+msgid "This doctor cannot be approved at the moment."
+msgstr "لا يمكن الموافقة على هذا الطبيب حاليًا."
+
+msgid "This access has already ended."
+msgstr "انتهى هذا الوصول من قبل."
+
+msgid "There is no such request."
+msgstr "لا يوجد طلب كهذا."
+
+msgid "Too many tries. Wait a minute."
+msgstr "محاولات كثيرة. انتظر دقيقة."
+
+msgid "Decision"
+msgstr "القرار"
+
+msgid "Verify"
+msgstr "توثيق"
+
+msgid "Ask for more information"
+msgstr "طلب معلومات إضافية"
+
+msgid "Reject"
+msgstr "رفض"
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "The doctor sees this."
+msgstr "يرى الطبيب هذا النص."
+
+msgid "Register or source you checked"
+msgstr "السجل أو المصدر الذي راجعته"
+
+msgid "Needed to verify."
+msgstr "مطلوب للتوثيق."
+
+msgid "License valid until"
+msgstr "الترخيص صالح حتى"
+
+msgid "Account number"
+msgstr "رقم الحساب"
+
+msgid "Patient number"
+msgstr "رقم المريض"
+
+msgid "Action"
+msgstr "الإجراء"
+
+msgid "Outcome"
+msgstr "النتيجة"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "From"
+msgstr "من"
+
+msgid "To"
+msgstr "إلى"
+
+msgid "English label"
+msgstr "التسمية الإنجليزية"
+
+msgid "Arabic label"
+msgstr "التسمية العربية"
+
+msgid "Must be filled in"
+msgstr "يجب تعبئته"
+
+msgid "Ask again below"
+msgstr "السؤال مجددًا إذا كان أقل من"
+
+msgid "Ask again above"
+msgstr "السؤال مجددًا إذا كان أكثر من"
+
+msgid "In use"
+msgstr "مستخدم"
+
+msgid "The lower limit must be below the upper one."
+msgstr "يجب أن يكون الحد الأدنى أقل من الحد الأعلى."
+
+msgid "Days to keep"
+msgstr "عدد أيام الحفظ"
+
+msgid "Empty: keep for ever."
+msgstr "فارغ: يُحفظ دائمًا."
+
+msgid "APD machine model"
+msgstr "طراز جهاز الغسيل الآلي"
+
+msgid "Empty: for any machine."
+msgstr "فارغ: لأي جهاز."
+
+msgid "Flag values below this confidence"
+msgstr "تنبيه على القيم الأقل من درجة الثقة هذه"
+
+msgid "Layout"
+msgstr "التخطيط"
+
+#, python-format
+msgid "This is not valid JSON: %(error)s"
+msgstr "هذا ليس JSON صالحًا: %(error)s"
+
+msgid "The layout must be an object."
+msgstr "يجب أن يكون التخطيط كائنًا."
+
+#, python-format
+msgid "Unknown part: %s"
+msgstr "جزء غير معروف: %s"
+
+#, python-format
+msgid "Unknown field: %s"
+msgstr "حقل غير معروف: %s"
+
+#, python-format
+msgid "Each pattern needs a group: %s"
+msgstr "يحتاج كل نمط إلى مجموعة: %s"
+
+#, python-format
+msgid "Not a valid pattern: %s"
+msgstr "نمط غير صالح: %s"
+
+msgid "Your decision is saved and the doctor has been told."
+msgstr "تم حفظ قرارك وإبلاغ الطبيب."
+
+msgid "The account is suspended and signed out everywhere."
+msgstr "تم إيقاف الحساب وتسجيل خروجه من كل الأجهزة."
+
+msgid "The account is active again."
+msgstr "الحساب نشط من جديد."
+
+msgid "Two-step sign-in is reset. The person sets it up again when they sign in."
+msgstr "تمت إعادة تعيين تسجيل الدخول بخطوتين. يقوم الشخص بإعداده مجددًا عند تسجيل الدخول."
+
+#, python-format
+msgid "Saved as version %s."
+msgstr "حُفظ كإصدار %s."
+
+msgid "Youngest age for patients"
+msgstr "أصغر عمر للمرضى"
+
+msgid "Doctors must use two-step sign-in"
+msgstr "يجب على الأطباء استخدام تسجيل الدخول بخطوتين"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "No"
+msgstr "لا"
+
+msgid "Review target in working days"
+msgstr "المدة المستهدفة للمراجعة بأيام العمل"
+
+msgid "Urgent phone number shown to patients"
+msgstr "رقم الطوارئ الذي يظهر للمرضى"
+
+msgid "Saved."
+msgstr "تم الحفظ."
+
+msgid "Enter a number of days from 30 to 36500, or leave it empty."
+msgstr "أدخل عدد أيام من 30 إلى 36500 أو اتركه فارغًا."
+
+msgid ""
+"Limits only ask the patient to look again. They never stop a reading from being sent and are not shown as a "
+"normal range. A clinician should set them."
+msgstr ""
+"تطلب الحدود من المريض إعادة النظر فقط. لا تمنع إرسال أي قراءة ولا تُعرض كنطاق طبيعي. ينبغي أن يحددها طبيب "
+"مختص."
+
+msgid "Code from the patient"
+msgstr "الرمز من المريض"
+
+msgid "You ask on behalf of"
+msgstr "تطلب نيابة عن"
+
+msgid "Question to the patient"
+msgstr "سؤال إلى المريض"
+
+msgid "Note"
+msgstr "ملاحظة"
+
+msgid "The patient may read this note"
+msgstr "يمكن للمريض قراءة هذه الملاحظة"
+
+msgid "Treatment"
+msgstr "العلاج"
+
+msgid "Plan"
+msgstr "الخطة"
+
+msgid "30 days"
+msgstr "30 يومًا"
+
+msgid "90 days"
+msgstr "90 يومًا"
+
+msgid "1 year"
+msgstr "سنة واحدة"
+
+msgid "Everything"
+msgstr "كل الفترة"
+
+msgid "Own dates"
+msgstr "تواريخ محددة"
+
+msgid "Period"
+msgstr "الفترة"
+
+msgid "Being put together"
+msgstr "قيد الإعداد"
+
+msgid "Photos are being read"
+msgstr "تجري قراءة الصور"
+
+msgid "Not confirmed by the patient"
+msgstr "لم يؤكدها المريض"
+
+msgid "To review"
+msgstr "للمراجعة"
+
+msgid "Question sent"
+msgstr "أُرسل سؤال"
+
+msgid "Reviewed"
+msgstr "تمت المراجعة"
+
+msgid "APD treatment"
+msgstr "غسيل آلي (APD)"
+
+msgid "CAPD day"
+msgstr "يوم غسيل يدوي (CAPD)"
+
+msgid "Measurements"
+msgstr "قياسات"
+
+msgid "Read from the photo"
+msgstr "قُرئت من الصورة"
+
+msgid "Typed in"
+msgstr "كُتبت يدويًا"
+
+msgid "Hard to read"
+msgstr "صعبة القراءة"
+
+msgid "Not readable"
+msgstr "غير مقروءة"
+
+msgid "Photos disagree"
+msgstr "الصور مختلفة"
+
+msgid "Confirmed"
+msgstr "مؤكدة"
+
+msgid "Corrected"
+msgstr "مصححة"
+
+msgid "Not confirmed"
+msgstr "غير مؤكدة"
+
+msgid "Patient"
+msgstr "مريض"
+
+msgid "Caregiver"
+msgstr "مقدم رعاية"
+
+msgid "Doctor"
+msgstr "طبيب"
+
+msgid "Administrator"
+msgstr "مدير"
+
+msgid "Operator"
+msgstr "مشغّل"
+
+msgid "Cycle"
+msgstr "دورة"
+
+msgid "Exchange"
+msgstr "تبديل"
+
+msgid "Bag"
+msgstr "كيس"
+
+msgid "APD machine"
+msgstr "جهاز الغسيل الآلي"
+
+msgid "CAPD log"
+msgstr "سجل الغسيل اليدوي"
+
+msgid "Solution bag label"
+msgstr "ملصق كيس المحلول"
+
+msgid "Blood pressure device"
+msgstr "جهاز ضغط الدم"
+
+msgid "Scale"
+msgstr "الميزان"
+
+msgid "Thermometer"
+msgstr "مقياس الحرارة"
+
+msgid "Other picture"
+msgstr "صورة أخرى"
+
+msgid "Documents missing"
+msgstr "الوثائق ناقصة"
+
+msgid "More information needed"
+msgstr "مطلوب معلومات إضافية"
+
+msgid "Verified"
+msgstr "موثّق"
+
+msgid "Rejected"
+msgstr "مرفوض"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Suspended"
+msgstr "موقوف"
+
+msgid "Closed"
+msgstr "مغلق"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Birth date"
+msgstr "تاريخ الميلاد"
+
+#| msgid "Waiting for an answer"
+msgid "Waiting for an administrator"
+msgstr "بانتظار أحد المديرين"
+
+msgid "Too many tries. Wait an hour."
+msgstr "محاولات كثيرة. انتظر ساعة."
+
+msgid "The patient has been asked. You see the record once they approve."
+msgstr "تم إرسال الطلب إلى المريض. سترى السجل عندما يوافق."
+
+msgid "Ask for access to a patient"
+msgstr "طلب الوصول إلى مريض"
+
+msgid "Ask for access"
+msgstr "طلب الوصول"
+
+msgid "The patient makes a code in the app and gives it to you. It works once, for three days."
+msgstr "ينشئ المريض رمزًا في التطبيق ويعطيك إياه. يعمل الرمز مرة واحدة خلال ثلاثة أيام."
+
+msgid "Your access has ended."
+msgstr "انتهى وصولك."
+
+msgid "The note is changed. The earlier text is kept."
+msgstr "تم تغيير الملاحظة مع الاحتفاظ بالنص السابق."
+
+msgid "The note was not changed: it needs some text."
+msgstr "لم تتغير الملاحظة لأنها تحتاج إلى نص."
+
+msgid "Marked as reviewed."
+msgstr "تم وضع علامة المراجعة."
+
+msgid "Your question is sent."
+msgstr "تم إرسال سؤالك."
+
+msgid "Your document is sent."
+msgstr "تم إرسال وثيقتك."
+
+#, python-format
+msgid "Your PD Monitor code is %(code)s. It works for 15 minutes. Do not share it."
+msgstr "رمزك في PD Monitor هو %(code)s. يعمل لمدة 15 دقيقة. لا تشاركه مع أحد."
+
+msgid ""
+"Someone tried to register with this address, which already has a PD Monitor account. If it was you, sign in "
+"or reset your password."
+msgstr ""
+"حاول شخص التسجيل بهذا العنوان، وله حساب في PD Monitor من قبل. إذا كنت أنت، فسجّل الدخول أو أعد تعيين كلمة "
+"المرور."
+
+msgid ""
+"The contact address of your PD Monitor account was changed. If this was not you, contact the platform "
+"administrator."
+msgstr "تم تغيير عنوان الاتصال لحسابك في PD Monitor. إذا لم تكن أنت من غيّره، فتواصل مع مدير المنصة."
+
+msgid "You have an unread message in PD Monitor. Open the app to see it."
+msgstr "لديك رسالة غير مقروءة في PD Monitor. افتح التطبيق لقراءتها."
+
+msgid "There is an answer about your doctor verification."
+msgstr "يوجد رد بشأن توثيق حسابك كطبيب."
+
+msgid "Someone asks for access to your record. Open the app to decide."
+msgstr "يطلب شخص الوصول إلى سجلك. افتح التطبيق لتقرر."
+
+msgid "A patient approved your request."
+msgstr "وافق مريض على طلبك."
+
+msgid "A patient declined your request."
+msgstr "رفض مريض طلبك."
+
+msgid "Access to a patient record has ended."
+msgstr "انتهى الوصول إلى سجل أحد المرضى."
+
+msgid "Your photos have been read. Check the values and send them."
+msgstr "تمت قراءة صورك. تحقق من القيم وأرسلها."
+
+msgid "A patient sent new readings."
+msgstr "أرسل مريض قراءات جديدة."
+
+msgid "Your doctor has a question for you."
+msgstr "لدى طبيبك سؤال لك."
+
+msgid "A patient answered your question."
+msgstr "أجاب مريض عن سؤالك."
+
+msgid "Your doctor has reviewed your readings."
+msgstr "راجع طبيبك قراءاتك."
+
+msgid "Say which patient this is for. You can only send for people who allow it."
+msgstr "حدّد المريض المقصود. يمكنك الإرسال فقط لمن سمح لك بذلك."
+
+msgid "This submission was already started with other details."
+msgstr "بدأ هذا الإرسال من قبل بتفاصيل أخرى."
+
+msgid "Photos can only be added before they are read."
+msgstr "يمكن إضافة الصور فقط قبل قراءتها."
+
+msgid "This submission has too many photos."
+msgstr "عدد الصور في هذا الإرسال كبير جدًا."
+
+msgid "This was already sent and cannot be removed."
+msgstr "تم إرسال هذا من قبل ولا يمكن حذفه."
+
+msgid "This field does not belong here."
+msgstr "هذا الحقل لا ينتمي إلى هنا."
+
+msgid "Some values cannot be used."
+msgstr "لا يمكن استخدام بعض القيم."
+
+msgid "These values cannot be changed now."
+msgstr "لا يمكن تغيير هذه القيم الآن."
+
+msgid "The patient has to confirm these values."
+msgstr "يجب أن يؤكد المريض هذه القيم."
+
+msgid "Some values still need your attention."
+msgstr "ما زالت بعض القيم تحتاج إلى انتباهك."
+
+msgid "Please look at these values once more. You can still send them."
+msgstr "يرجى النظر إلى هذه القيم مرة أخرى. ما زال بإمكانك إرسالها."
+
+msgid "The patient has not confirmed this yet."
+msgstr "لم يؤكد المريض هذا بعد."
+
+msgid "A question to the patient is still open."
+msgstr "ما زال هناك سؤال مفتوح للمريض."
+
+msgid "There is no open question."
+msgstr "لا يوجد سؤال مفتوح."
+
+msgid "Confirm your changed values first."
+msgstr "أكّد القيم التي غيّرتها أولًا."
+
+msgid "Only the author can change a note."
+msgstr "يمكن لكاتب الملاحظة فقط تغييرها."
+
+msgid "This is too long."
+msgstr "النص طويل جدًا."
+
+msgid "Choose one of the listed values."
+msgstr "اختر إحدى القيم المعروضة."
+
+msgid "This is not a valid date."
+msgstr "هذا التاريخ غير صالح."
+
+msgid "Use a 24-hour time, such as 07:30."
+msgstr "استخدم توقيت 24 ساعة، مثل 07:30."
+
+msgid "Use hours and minutes, such as 1:30."
+msgstr "استخدم الساعات والدقائق، مثل 1:30."
+
+msgid "This is not a number."
+msgstr "هذا ليس رقمًا."
+
+msgid "Use a whole number."
+msgstr "استخدم رقمًا صحيحًا بلا كسور."
+
+msgid "This cannot be negative."
+msgstr "لا يمكن أن تكون القيمة سالبة."
+
+msgid "Fluid removed each day"
+msgstr "السائل المُزال كل يوم"
+
+msgid "Blood pressure"
+msgstr "ضغط الدم"
+
+msgid "Filled dot: upper value. Open dot: lower value."
+msgstr "النقطة الممتلئة: القيمة العليا. النقطة المفرغة: القيمة السفلى."
+
+msgid "Weight"
+msgstr "الوزن"
+
+msgid "Temperature"
+msgstr "درجة الحرارة"
+
+msgid "Skip to the content"
+msgstr "انتقل إلى المحتوى"
+
+msgid "Main"
+msgstr "الرئيسية"
+
+msgid "Patients"
+msgstr "المرضى"
+
+msgid "Review"
+msgstr "المراجعة"
+
+msgid "Trends"
+msgstr "المؤشرات"
+
+msgid "My verification"
+msgstr "توثيق حسابي"
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "Doctors"
+msgstr "الأطباء"
+
+msgid "Accounts"
+msgstr "الحسابات"
+
+msgid "Audit log"
+msgstr "سجل التدقيق"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Events"
+msgstr "الأحداث"
+
+msgid "Photo reading"
+msgstr "قراءة الصور"
+
+msgid "Messages"
+msgstr "الرسائل"
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+msgid "Address not confirmed"
+msgstr "العنوان غير مؤكد"
+
+msgid "Number"
+msgstr "الرقم"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Contact"
+msgstr "الاتصال"
+
+msgid "Two-step sign-in"
+msgstr "تسجيل الدخول بخطوتين"
+
+msgid "On,Off"
+msgstr "مفعّل,غير مفعّل"
+
+msgid "Phones signed in"
+msgstr "الهواتف المسجّلة"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "Audit log of this account"
+msgstr "سجل التدقيق لهذا الحساب"
+
+msgid "Change this account"
+msgstr "تغيير هذا الحساب"
+
+msgid "Suspend"
+msgstr "إيقاف"
+
+msgid "Reactivate"
+msgstr "إعادة تفعيل"
+
+msgid "Sign out everywhere"
+msgstr "تسجيل الخروج من كل مكان"
+
+msgid "Reset two-step sign-in"
+msgstr "إعادة تعيين تسجيل الدخول بخطوتين"
+
+msgid "Only after you have made sure who is asking."
+msgstr "فقط بعد التأكد من هوية صاحب الطلب."
+
+msgid "Name, contact or number"
+msgstr "الاسم أو الاتصال أو الرقم"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Created"
+msgstr "تاريخ الإنشاء"
+
+msgid "Nobody here."
+msgstr "لا يوجد أحد هنا."
+
+msgid "Show"
+msgstr "عرض"
+
+msgid "Export as CSV"
+msgstr "تصدير بصيغة CSV"
+
+msgid "Time"
+msgstr "الوقت"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Record"
+msgstr "السجل"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "Nothing found."
+msgstr "لا توجد نتائج."
+
+msgid "This doctor changed professional details after being verified. Access goes on until you decide."
+msgstr "غيّر هذا الطبيب بياناته المهنية بعد توثيقه. يستمر وصوله إلى أن تقرر."
+
+msgid "Another account has the same registration number:"
+msgstr "يوجد حساب آخر بالرقم المهني نفسه:"
+
+msgid "Registration"
+msgstr "رقم التسجيل"
+
+msgid "Works at"
+msgstr "يعمل في"
+
+msgid "Documents"
+msgstr "الوثائق"
+
+msgid "No documents yet."
+msgstr "لا توجد وثائق بعد."
+
+msgid "Earlier decisions"
+msgstr "القرارات السابقة"
+
+msgid "Checked in:"
+msgstr "تم التحقق في:"
+
+msgid "valid until"
+msgstr "صالح حتى"
+
+msgid "None."
+msgstr "لا يوجد."
+
+msgid "Decide"
+msgstr "اتخاذ القرار"
+
+msgid "Save decision"
+msgstr "حفظ القرار"
+
+msgid "To check"
+msgstr "للتحقق"
+
+msgid "License expired"
+msgstr "الترخيص منتهٍ"
+
+msgid "Details changed"
+msgstr "تغيرت البيانات"
+
+msgid "Level"
+msgstr "المستوى"
+
+msgid "Event"
+msgstr "الحدث"
+
+msgid "Nothing to report."
+msgstr "لا يوجد ما يستحق الذكر."
+
+msgid "Waiting for a decision"
+msgstr "بانتظار قرار"
+
+msgid "Doctors to verify"
+msgstr "أطباء بانتظار التوثيق"
+
+msgid "Submissions to review"
+msgstr "إرسالات بانتظار المراجعة"
+
+msgid "Waiting for the patient to confirm"
+msgstr "بانتظار تأكيد المريض"
+
+msgid "Open questions to patients"
+msgstr "أسئلة مفتوحة للمرضى"
+
+msgid "Access requests"
+msgstr "طلبات الوصول"
+
+msgid "Use"
+msgstr "الاستخدام"
+
+msgid "Caregivers"
+msgstr "مقدمو الرعاية"
+
+msgid "Verified doctors"
+msgstr "الأطباء الموثّقون"
+
+msgid "Sent in 7 days"
+msgstr "أُرسل خلال 7 أيام"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Photos waiting to be read"
+msgstr "صور بانتظار القراءة"
+
+#, python-format
+msgid "oldest %(oldest_wait)s min"
+msgstr "الأقدم منذ %(oldest_wait)s دقيقة"
+
+msgid "Photos not read, 30 days"
+msgstr "صور لم تُقرأ، 30 يومًا"
+
+msgid "Photos stored"
+msgstr "الصور المخزنة"
+
+msgid "Storage used"
+msgstr "المساحة المستخدمة"
+
+msgid "free"
+msgstr "متاح"
+
+msgid "Last backup"
+msgstr "آخر نسخة احتياطية"
+
+msgid "None yet"
+msgstr "لا توجد بعد"
+
+msgid "Messages not delivered, 7 days"
+msgstr "رسائل لم تصل، 7 أيام"
+
+msgid "Failed sign-ins, 7 days"
+msgstr "محاولات دخول فاشلة، 7 أيام"
+
+msgid "Refused access, 7 days"
+msgstr "محاولات وصول مرفوضة، 7 أيام"
+
+msgid "Latest warnings"
+msgstr "آخر التحذيرات"
+
+msgid "Reviewed in 30 days"
+msgstr "تمت مراجعتها خلال 30 يومًا"
+
+msgid "These numbers show how much work there is, not how well it is done."
+msgstr "تبين هذه الأرقام حجم العمل، لا جودته."
+
+msgid "No verified doctor yet."
+msgstr "لا يوجد طبيب موثّق بعد."
+
+msgid "version"
+msgstr "الإصدار"
+
+msgid ""
+"Saving makes a new version, which reads every photo from then on. Test it on labelled photos first, with the"
+" evaluate_reading command."
+msgstr ""
+"ينشئ الحفظ إصدارًا جديدًا يقرأ كل صورة من الآن فصاعدًا. اختبره أولًا على صور معروفة القيم باستخدام الأمر "
+"evaluate_reading."
+
+msgid "Save as a new version"
+msgstr "حفظ كإصدار جديد"
+
+msgid "The last 30 days."
+msgstr "آخر 30 يومًا."
+
+msgid "Photos read"
+msgstr "صور قُرئت"
+
+msgid "Not read"
+msgstr "لم تُقرأ"
+
+msgid "Waiting"
+msgstr "بالانتظار"
+
+msgid "Usual time"
+msgstr "الوقت المعتاد"
+
+msgid "How often people kept the value that was read"
+msgstr "كم مرة أبقى الأشخاص القيمة المقروءة"
+
+msgid "Photo"
+msgstr "الصورة"
+
+msgid "Field"
+msgstr "الحقل"
+
+msgid "Read"
+msgstr "المقروء"
+
+msgid "Kept"
+msgstr "أُبقيت"
+
+msgid "Flagged"
+msgstr "عليها تنبيه"
+
+msgid "Wrong but not flagged"
+msgstr "خاطئة بلا تنبيه"
+
+msgid ""
+"This counts what people corrected. It is not a measured accuracy: a mistake that nobody noticed counts as "
+"kept."
+msgstr "يحسب هذا ما صححه الأشخاص، وليس دقة مقيسة: الخطأ الذي لم يلاحظه أحد يُحسب كقيمة أُبقيت."
+
+msgid "No confirmed photo values yet."
+msgstr "لا توجد قيم مؤكدة من الصور بعد."
+
+msgid "Reading profiles"
+msgstr "ملفات القراءة"
+
+msgid "Version"
+msgstr "الإصدار"
+
+msgid "Flag below"
+msgstr "تنبيه تحت"
+
+msgid "How long data is kept"
+msgstr "مدة حفظ البيانات"
+
+msgid ""
+"Nothing is deleted while a period is empty. Set one only after the organization responsible for the records "
+"has approved it."
+msgstr "لا يُحذف شيء ما دامت المدة فارغة. حدّد مدة فقط بعد موافقة المؤسسة المسؤولة عن السجلات."
+
+msgid "Set on the server"
+msgstr "تُضبط على الخادم"
+
+msgid "Fields"
+msgstr "الحقول"
+
+msgid "Kind"
+msgstr "النوع"
+
+msgid "Unit"
+msgstr "الوحدة"
+
+msgid "Ask again outside"
+msgstr "السؤال مجددًا خارج"
+
+msgid "Not in use"
+msgstr "غير مستخدم"
+
+msgid "Yes,–"
+msgstr "نعم,–"
+
+msgid ""
+"This platform is not watched in real time and does not raise clinical alarms. Patients are told to call "
+"their clinic when something is urgent."
+msgstr ""
+"هذه المنصة غير مراقبة في الوقت الفعلي ولا تطلق إنذارات سريرية. يُطلب من المرضى الاتصال بعيادتهم في الحالات "
+"العاجلة."
+
+msgid "Choose a patient."
+msgstr "اختر مريضًا."
+
+msgid "No patient has given you access yet. Ask a patient for a code from their app."
+msgstr "لم يمنحك أي مريض الوصول بعد. اطلب من المريض رمزًا من تطبيقه."
+
+msgid "The patient can read this"
+msgstr "يمكن للمريض قراءة هذه"
+
+msgid "Doctors only"
+msgstr "للأطباء فقط"
+
+msgid "Earlier text"
+msgstr "النص السابق"
+
+msgid "Change this note"
+msgstr "تغيير هذه الملاحظة"
+
+msgid "No notes yet."
+msgstr "لا توجد ملاحظات بعد."
+
+msgid "Mark all as read"
+msgstr "وضع علامة مقروء على الكل"
+
+msgid "No messages."
+msgstr "لا توجد رسائل."
+
+msgid "Age"
+msgstr "العمر"
+
+msgid "Access since"
+msgstr "الوصول منذ"
+
+msgid "Submissions"
+msgstr "الإرسالات"
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "Fluid removed"
+msgstr "السائل المُزال"
+
+msgid "Sent by"
+msgstr "أرسلها"
+
+msgid "Nothing here yet."
+msgstr "لا يوجد شيء هنا بعد."
+
+msgid "Treatment plan"
+msgstr "خطة العلاج"
+
+#, python-format
+msgid "from %(day)s"
+msgstr "من %(day)s"
+
+msgid "No plan written yet."
+msgstr "لا توجد خطة مكتوبة بعد."
+
+msgid "Earlier plans"
+msgstr "الخطط السابقة"
+
+msgid "Write a new plan"
+msgstr "كتابة خطة جديدة"
+
+msgid "Save plan"
+msgstr "حفظ الخطة"
+
+msgid "Notes"
+msgstr "الملاحظات"
+
+msgid "Write a note"
+msgstr "كتابة ملاحظة"
+
+msgid "Save note"
+msgstr "حفظ الملاحظة"
+
+msgid "Changes to the profile"
+msgstr "تغييرات الملف الشخصي"
+
+msgid "End your access to this patient? Only the patient can give it back."
+msgstr "هل تريد إنهاء وصولك إلى هذا المريض؟ المريض وحده يستطيع إعادته."
+
+msgid "End my access to this patient"
+msgstr "إنهاء وصولي إلى هذا المريض"
+
+msgid "My patients"
+msgstr "مرضاي"
+
+msgid "Your license date has passed, so patient records are closed to you. Send your renewed license."
+msgstr "انتهى تاريخ ترخيصك، ولذلك أُغلقت سجلات المرضى أمامك. أرسل ترخيصك المجدد."
+
+msgid "Turn on two-step sign-in to see patient records."
+msgstr "فعّل تسجيل الدخول بخطوتين لرؤية سجلات المرضى."
+
+msgid "You can see patients once an administrator has verified you."
+msgstr "يمكنك رؤية المرضى بعد أن يوثّق أحد المديرين حسابك."
+
+msgid "Go there"
+msgstr "انتقل إلى هناك"
+
+msgid "Search my patients"
+msgstr "البحث في مرضاي"
+
+msgid "Last sent"
+msgstr "آخر إرسال"
+
+msgid "Nothing yet"
+msgstr "لا شيء بعد"
+
+#, python-format
+msgid "%(n)s to review"
+msgid_plural "%(n)s to review"
+msgstr[0] "لا شيء للمراجعة"
+msgstr[1] "%(n)s للمراجعة"
+msgstr[2] "%(n)s للمراجعة"
+msgstr[3] "%(n)s للمراجعة"
+msgstr[4] "%(n)s للمراجعة"
+msgstr[5] "%(n)s للمراجعة"
+
+msgid "Sorted by newest submission. The order does not show how urgent a patient is."
+msgstr "مرتبة حسب أحدث إرسال. لا يدل الترتيب على مدى استعجال حالة المريض."
+
+msgid "None of your patients has this name."
+msgstr "لا أحد من مرضاك بهذا الاسم."
+
+msgid "Waiting for the patient"
+msgstr "بانتظار المريض"
+
+#, python-format
+msgid "Asked on %(day)s, open until %(until)s"
+msgstr "طُلب في %(day)s، ومفتوح حتى %(until)s"
+
+msgid "Withdraw"
+msgstr "سحب الطلب"
+
+msgid "Sent"
+msgstr "وقت الإرسال"
+
+msgid "Past the review target"
+msgstr "تجاوز المدة المستهدفة"
+
+msgid "Nothing is waiting for you."
+msgstr "لا شيء بانتظارك."
+
+msgid "Waiting for an answer"
+msgstr "بانتظار إجابة"
+
+msgid "The patient has not confirmed these values. They may be wrong and are left out of the trends."
+msgstr "لم يؤكد المريض هذه القيم. قد تكون خاطئة، وهي مستبعدة من المؤشرات."
+
+#, python-format
+msgid "Confirmed by %(who)s on %(when)s."
+msgstr "أكّدها %(who)s في %(when)s."
+
+#, python-format
+msgid "Reviewed by %(who)s on %(when)s."
+msgstr "راجعها %(who)s في %(when)s."
+
+#, python-format
+msgid "Review target: %(day)s."
+msgstr "المدة المستهدفة للمراجعة: %(day)s."
+
+msgid "fluid removed"
+msgstr "سائل مُزال"
+
+msgid "Value"
+msgstr "القيمة"
+
+msgid "How"
+msgstr "الطريقة"
+
+msgid "Read:"
+msgstr "قُرئت:"
+
+msgid "Corrections"
+msgstr "التصحيحات"
+
+msgid "Comment"
+msgstr "تعليق"
+
+msgid "This photo was deleted when its storage period ended."
+msgstr "حُذفت هذه الصورة عند انتهاء مدة حفظها."
+
+msgid "Mark as reviewed"
+msgstr "وضع علامة تمت المراجعة"
+
+msgid "Questions"
+msgstr "الأسئلة"
+
+msgid "No answer yet"
+msgstr "لا إجابة بعد"
+
+msgid "Ask the patient a question"
+msgstr "طرح سؤال على المريض"
+
+msgid "Do not use this for anything urgent. The patient may see it hours later."
+msgstr "لا تستخدم هذا لأي أمر عاجل. قد يراه المريض بعد ساعات."
+
+msgid "Send question"
+msgstr "إرسال السؤال"
+
+msgid "Earlier submission"
+msgstr "الإرسال السابق"
+
+msgid "Later submission"
+msgstr "الإرسال التالي"
+
+msgid "Check the dates. The last 30 days are shown."
+msgstr "تحقق من التواريخ. تُعرض آخر 30 يومًا."
+
+#, python-format
+msgid "%(n)s submission is not confirmed by the patient and is left out."
+msgid_plural "%(n)s submissions are not confirmed by the patient and are left out."
+msgstr[0] "لا إرسالات غير مؤكدة"
+msgstr[1] "إرسال واحد (%(n)s) لم يؤكده المريض وهو مستبعد."
+msgstr[2] "إرسالان (%(n)s) لم يؤكدهما المريض وهما مستبعدان."
+msgstr[3] "%(n)s إرسالات لم يؤكدها المريض وهي مستبعدة."
+msgstr[4] "%(n)s إرسالًا لم يؤكدها المريض وهي مستبعدة."
+msgstr[5] "%(n)s إرسال لم يؤكدها المريض وهي مستبعدة."
+
+msgid "Show as a table"
+msgstr "عرض كجدول"
+
+msgid "No confirmed values in this period."
+msgstr "لا توجد قيم مؤكدة في هذه الفترة."
+
+msgid ""
+"Only confirmed values are drawn. No normal range is shown because a clinician has not set one. A positive "
+"amount means fluid was removed."
+msgstr ""
+"تُرسم القيم المؤكدة فقط. لا يظهر نطاق طبيعي لأن طبيبًا مختصًا لم يحدده. القيمة الموجبة تعني أن السائل أُزيل "
+"من الجسم."
+
+msgid "Not known"
+msgstr "غير معروفة"
+
+#, python-format
+msgid "License valid until %(day)s."
+msgstr "الترخيص صالح حتى %(day)s."
+
+msgid ""
+"You changed your details after you were verified. An administrator will check them. Your access goes on "
+"until then."
+msgstr "غيّرت بياناتك بعد توثيق حسابك. سيراجعها أحد المديرين، ويستمر وصولك إلى ذلك الحين."
+
+msgid "Send your license to ask for verification."
+msgstr "أرسل ترخيصك لطلب التوثيق."
+
+msgid "An administrator is checking your documents."
+msgstr "يراجع أحد المديرين وثائقك."
+
+msgid "Send document"
+msgstr "إرسال الوثيقة"
+
+msgid "Professional details"
+msgstr "البيانات المهنية"
+
+msgid "My account"
+msgstr "حسابي"
+
+msgid "Language and alerts"
+msgstr "اللغة والتنبيهات"
+
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+msgid "On."
+msgstr "مفعّل."
+
+msgid "Your account needs it, so it cannot be turned off."
+msgstr "يحتاج إليه حسابك، ولذلك لا يمكن إيقافه."
+
+msgid "Turn off"
+msgstr "إيقاف"
+
+msgid "Off. Turning it on protects your patients' records if someone learns your password."
+msgstr "غير مفعّل. تفعيله يحمي سجلات مرضاك إذا عرف أحد كلمة مرورك."
+
+msgid "Turn on"
+msgstr "تفعيل"
+
+msgid "Contact address"
+msgstr "عنوان الاتصال"
+
+msgid "Send a code there"
+msgstr "إرسال رمز إليه"
+
+msgid "Confirm the new address"
+msgstr "تأكيد العنوان الجديد"
+
+msgid "Other devices"
+msgstr "الأجهزة الأخرى"
+
+msgid "Phone"
+msgstr "هاتف"
+
+msgid "No phone is signed in."
+msgstr "لا يوجد هاتف مسجّل الدخول."
+
+msgid "Sign out everywhere else"
+msgstr "تسجيل الخروج من كل مكان آخر"
+
+msgid "Close this account"
+msgstr "إغلاق هذا الحساب"
+
+msgid ""
+"This ends your access to every patient and cannot be undone. Reviews and notes you wrote stay in the "
+"patients' records."
+msgstr "ينهي هذا وصولك إلى جميع المرضى ولا يمكن التراجع عنه. تبقى مراجعاتك وملاحظاتك في سجلات المرضى."
+
+msgid "Close my account"
+msgstr "إغلاق حسابي"
+
+msgid "Back to sign in"
+msgstr "العودة إلى تسجيل الدخول"
+
+msgid "Your account needs this before you can go on."
+msgstr "يحتاج حسابك إلى هذا قبل المتابعة."
+
+msgid "Open an authenticator app on your phone and scan this picture."
+msgstr "افتح تطبيق مصادقة على هاتفك وامسح هذه الصورة."
+
+msgid "Or type this key:"
+msgstr "أو اكتب هذا المفتاح:"
+
+msgid "Enter the six digits it shows."
+msgstr "أدخل الأرقام الستة التي يعرضها."
+
+msgid "Pages"
+msgstr "الصفحات"
+
+msgid "Newer"
+msgstr "الأحدث"
+
+#, python-format
+msgid "Page %(n)s of %(all)s"
+msgstr "الصفحة %(n)s من %(all)s"
+
+msgid "Older"
+msgstr "الأقدم"
+
+msgid "Recovery codes"
+msgstr "رموز الاسترداد"
+
+msgid "Two-step sign-in is on"
+msgstr "تم تفعيل تسجيل الدخول بخطوتين"
+
+msgid ""
+"Write these codes down and keep them safe. Each one lets you in once if you lose your phone. They are not "
+"shown again."
+msgstr ""
+"اكتب هذه الرموز واحتفظ بها في مكان آمن. كل رمز يتيح لك الدخول مرة واحدة إذا فقدت هاتفك. لن تُعرض مرة أخرى."
+
+msgid "I have written them down"
+msgstr "لقد كتبتها"
+
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgid "For doctors and administrators. Patients and caregivers use the app."
+msgstr "للأطباء والمديرين. يستخدم المرضى ومقدمو الرعاية التطبيق."
+
+msgid "Forgot your password?"
+msgstr "هل نسيت كلمة المرور؟"
+
+msgid "Try the patient side in the browser"
+msgstr "جرّب جانب المريض في المتصفح"
+
+msgid "Use the app"
+msgstr "استخدم التطبيق"
+
+msgid "These pages are for doctors and administrators. Patients and caregivers send readings in the app."
+msgstr "هذه الصفحات للأطباء والمديرين. يرسل المرضى ومقدمو الرعاية القراءات من التطبيق."
+
+msgid "Confirm your address"
+msgstr "أكّد عنوانك"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgid "No code?"
+msgstr "لم يصلك رمز؟"
+
+msgid "Send a new code"
+msgstr "إرسال رمز جديد"

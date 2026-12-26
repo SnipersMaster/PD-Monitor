@@ -1,0 +1,9 @@
+{% extends "dashboard/base.html" %}{% load i18n pd %}
+{% block title %}{% translate "Review" %}{% endblock %}
+{% block content %}<h1>{% translate "To review" %}</h1>
+{% if rows %}<div class="scroll"><table><thead><tr><th>{% translate "Patient" %}</th><th>{% translate "Date" %}</th><th>{% translate "Kind" %}</th><th>{% translate "Fluid removed" %}</th><th>{% translate "Sent" %}</th><th>{% translate "Sent by" %}</th></tr></thead><tbody>
+{% for s in rows %}<tr><td><a href="{% url 'doctor:submission' s.pk %}">{{ s.patient.name }}</a></td><td>{{ s.date|date:"j M Y" }}</td><td>{{ s.kind|word }}</td><td>{% if s.uf_ml is not None %}<bdi>{{ s.uf_ml }} mL</bdi>{% else %}–{% endif %}</td><td>{{ s.confirmed_at|date:"j M H:i" }}{% if s.late %} <span class="tag warn">{% translate "Past the review target" %}</span>{% endif %}</td><td>{{ s.sent_by.role|word }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="hint">{% translate "Sorted by newest submission. The order does not show how urgent a patient is." %}</p>{% include "web/pages.html" %}
+{% else %}<p class="empty">{% translate "Nothing is waiting for you." %}</p>{% endif %}
+{% if questions %}<h2>{% translate "Waiting for an answer" %}</h2><ul>{% for s in questions %}<li><a href="{% url 'doctor:submission' s.pk %}">{{ s.patient.name }}</a>, {{ s.date|date:"j M Y" }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

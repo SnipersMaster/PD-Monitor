@@ -1,0 +1,17 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PD Monitor, patient test page</title>
+<link rel="icon" href="{% static 'web/icon.svg' %}">
+<link rel="stylesheet" href="{% static 'web/style.css' %}">
+<link rel="stylesheet" href="{% static 'web/try.css' %}">
+<script type="module" src="{% static 'web/try.js' %}"></script>
+</head>
+<body data-samples="{% static 'web/samples/' %}" data-urgent="{{ urgent }}">
+<header><b class="brand">PD Monitor</b><div class="me"><button class="plain" id="language" type="button"></button><button class="plain" id="leave" type="button" hidden></button></div></header>
+<main id="main" class="narrow" aria-live="polite"></main>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

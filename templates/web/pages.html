@@ -1,0 +1,5 @@
+{% load i18n pd %}{% if rows.has_other_pages %}<nav class="pages" aria-label="{% translate 'Pages' %}">
+{% if rows.has_previous %}<a href="{% with_query page=rows.previous_page_number %}">{% translate "Newer" %}</a>{% endif %}
+<span>{% blocktranslate with n=rows.number all=rows.paginator.num_pages %}Page {{ n }} of {{ all }}{% endblocktranslate %}</span>
+{% if rows.has_next %}<a href="{% with_query page=rows.next_page_number %}">{% translate "Older" %}</a>{% endif %}
+</nav>{% endif %}

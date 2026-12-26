@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Two-step sign-in" %}{% endblock %}
+{% block main_class %} class="narrow"{% endblock %}
+{% block content %}
+<h1>{% translate "Two-step sign-in" %}</h1>
+{% if required %}<p>{% translate "Your account needs this before you can go on." %}</p>{% endif %}
+<ol><li>{% translate "Open an authenticator app on your phone and scan this picture." %}
+<div class="qr">{{ setup.qr_svg|safe }}</div>
+<p class="hint">{% translate "Or type this key:" %} <code dir="ltr">{{ setup.secret }}</code></p></li>
+<li>{% translate "Enter the six digits it shows." %}
+<form method="post" class="card">{% csrf_token %}{% include "web/fields.html" %}<button>{% translate "Turn on" %}</button></form></li></ol>
+{% endblock %}

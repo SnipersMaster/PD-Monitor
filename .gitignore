@@ -3,5 +3,6 @@ __pycache__/
 *.pyc
 .env
 *.sqlite3
-/photos/
+/files/
 /staticfiles/
+/deploy/secrets/

@@ -1,0 +1,16 @@
+main.narrow { max-width: 640px; }
+.kinds { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pick { position: relative; overflow: hidden; }
+.pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 60px; }
+.list { list-style: none; padding: 0; }
+.list button { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: start; background: #fff; color: var(--ink); border-color: var(--line); font-weight: 400; margin-bottom: 6px; }
+.values { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; align-items: start; }
+.values .field { margin: 0; padding: 8px; border-radius: 6px; border: 2px solid transparent; }
+.values .field.ask { border-color: var(--warn); background: var(--warn-bg); }
+.values .field button { min-height: 36px; padding: 4px 10px; margin-top: 6px; }
+.shot { width: 100%; max-height: 420px; object-fit: contain; background: #e6eaef; border-radius: 8px; }
+.bigcode { font: 700 30px/1.2 ui-monospace, monospace; letter-spacing: 2px; margin: 8px 0; }
+.wait { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--main) 30%, #d5dae1 30%); background-size: 200% 100%; animation: move 1.2s linear infinite; }
+@keyframes move { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .wait { animation: none; } }

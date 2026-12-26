@@ -1,0 +1,27 @@
+{% extends "dashboard/base.html" %}{% load i18n pd %}
+{% block title %}{{ s.kind|word }}, {{ patient.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'doctor:patient' patient.pk %}">{{ patient.name }}</a></p>
+<div class="head"><h1>{{ s.kind|word }}, {% if s.date %}{{ s.date|date:"j M Y" }}{% else %}{{ s.created_at|date:"j M Y" }}{% endif %}</h1><span class="tag {{ s.status|tone }}">{{ s.status|word }}</span></div>
+{% if s.is_draft %}<p class="message warning">{% translate "The patient has not confirmed these values. They may be wrong and are left out of the trends." %}</p>{% endif %}
+<p>{% if s.confirmed_at %}{% blocktranslate with who=s.confirmed_by.name when=s.confirmed_at|date:"j M Y H:i" %}Confirmed by {{ who }} on {{ when }}.{% endblocktranslate %} ({{ s.confirmed_by.role|word }}){% endif %}
+{% if s.reviewed_at %}{% blocktranslate with who=s.reviewed_by|named when=s.reviewed_at|date:"j M Y H:i" %}Reviewed by {{ who }} on {{ when }}.{% endblocktranslate %}{% elif due and s.status == "submitted" %}{% blocktranslate with day=due|date:"j M" %}Review target: {{ day }}.{% endblocktranslate %}{% endif %}</p>
+<div class="sides"><div>
+{% if s.uf_ml is not None %}<p class="figure"><b><bdi>{{ s.uf_ml }} mL</bdi></b> {% translate "fluid removed" %}</p>{% endif %}
+{% if main %}<div class="scroll"><table><thead><tr><th>{% translate "Field" %}</th><th>{% translate "Read from the photo" %}</th><th>{% translate "Value" %}</th><th>{% translate "How" %}</th></tr></thead><tbody>
+{% for o in main %}<tr><th scope="row">{{ o.label }}</th><td>{% if o.raw_value is not None %}<bdi>{{ o.raw_value|default:"–" }}</bdi>{% if o.flag %} <span class="tag warn">{{ o.flag|word }}</span>{% endif %}{% else %}–{% endif %}</td><td>{% include "dashboard/value.html" %}</td><td>{{ o.source|word }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% for group in groups %}<div class="scroll"><table><thead><tr><th>{{ group.part|word }}</th>{% for f in group.columns %}<th>{{ f.label }}</th>{% endfor %}</tr></thead><tbody>
+{% for number, cells in group.rows %}<tr><th scope="row">{{ number }}</th>{% for o in cells %}<td>{% include "dashboard/value.html" %}{% if o.flag or o.status == "corrected" %}{% if o.raw_value is not None %}<div class="hint">{% translate "Read:" %} <bdi>{{ o.raw_value|default:"–" }}</bdi></div>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endfor %}
+{% if corrected %}<details open><summary>{% translate "Corrections" %}</summary><ul>{% for o in corrected %}{% for c in o.corrections.all %}<li>{{ o.label }}{% if o.number %} {{ o.number }}{% endif %}: <bdi>{{ c.old|default:"–" }}</bdi> → <bdi>{{ c.new|default:"–" }}</bdi>, {{ c.by.role|word }}, {{ c.at|date:"j M Y H:i" }}{% if o.raw_value is not None %} ({% translate "Read from the photo" %}: <bdi>{{ o.raw_value|default:"–" }}</bdi>){% endif %}</li>{% endfor %}{% endfor %}</ul></details>{% endif %}
+{% if s.comment %}<h2>{% translate "Comment" %}</h2><p class="text">{{ s.comment }}</p>{% endif %}
+{% for photo in photos %}<figure>{% if photo.deleted_at %}<p class="empty">{% translate "This photo was deleted when its storage period ended." %}</p>{% else %}<a href="{% url 'doctor:photo' photo.pk %}?original=1"><img src="{% url 'doctor:photo' photo.pk %}" alt="{{ photo.category|word }}" loading="lazy"></a>{% endif %}<figcaption>{{ photo.category|word }}, {{ photo.uploaded_at|date:"j M Y H:i" }}</figcaption></figure>{% endfor %}
+</div><div>
+{% if not s.is_draft %}<section class="card">
+{% if s.status == "submitted" %}<form method="post">{% csrf_token %}<button name="do" value="review">{% translate "Mark as reviewed" %}</button></form>{% endif %}
+{% if questions %}<h2>{% translate "Questions" %}</h2>{% for q in questions %}<div class="note"><p class="text">{{ q.question }}</p><p class="hint">{{ q.doctor|named }}, {{ q.asked_at|date:"j M Y H:i" }}</p>{% if q.answered_at %}<p class="text answer">{{ q.answer }}</p><p class="hint">{{ q.answered_by|named }}, {{ q.answered_at|date:"j M Y H:i" }}</p>{% else %}<p class="hint">{% translate "No answer yet" %}</p>{% endif %}</div>{% endfor %}{% endif %}
+{% if s.status != "clarification" %}<details{% if question_form.errors %} open{% endif %}><summary>{% translate "Ask the patient a question" %}</summary><form method="post">{% csrf_token %}{% include "web/fields.html" with form=question_form %}<p class="hint">{% translate "Do not use this for anything urgent. The patient may see it hours later." %}</p><button name="do" value="question">{% translate "Send question" %}</button></form></details>{% endif %}
+</section>{% endif %}
+<section class="card"><h2>{% translate "Notes" %}</h2>{% include "dashboard/notes.html" %}<details{% if note_form.errors %} open{% endif %}><summary>{% translate "Write a note" %}</summary><form method="post">{% csrf_token %}{% include "web/fields.html" with form=note_form %}<button name="do" value="note">{% translate "Save note" %}</button></form></details></section>
+<nav class="pages">{% if earlier %}<a href="{% url 'doctor:submission' earlier.pk %}">{% translate "Earlier submission" %}</a>{% endif %}{% if later %}<a href="{% url 'doctor:submission' later.pk %}">{% translate "Later submission" %}</a>{% endif %}</nav>
+</div></div>
+{% endblock %}
