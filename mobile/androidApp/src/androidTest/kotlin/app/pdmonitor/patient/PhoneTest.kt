@@ -99,6 +99,7 @@ class PhoneTest {
         if (!phone.wait(Until.hasObject(By.text("Settings")), 15_000)) return
         tap("Settings")
         tapBelow("Sign out")
+        phone.wait(Until.findObject(By.textContains("Signing out deletes them")), 2_000)?.let { tap("Sign out") }
         find(By.text("Password"))
     }
 
@@ -126,8 +127,9 @@ class PhoneTest {
         tapBelow("From your home devices")
         tap("Type the values")
         find(By.textContains("Leave a box empty"))
-        type(0, "128")
-        type(1, "81")
+        type(1, "0730") // the date is there already
+        type(2, "128")
+        type(3, "81")
         picture("typing")
         tapBelow("These values are right. Send.")
         find(By.text(Pattern.compile("Saved on this phone|Your readings were sent")))

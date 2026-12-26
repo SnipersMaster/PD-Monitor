@@ -272,7 +272,7 @@ object T {
     val oldPassword = Words("Current password", "كلمة المرور الحالية")
     val changePasswordHint = Words("You then sign in again on every phone.", "بعد ذلك تسجل الدخول مرة أخرى على كل هاتف.")
     val signOut = Words("Sign out", "تسجيل الخروج")
-    val signOutAsk = Words("{} readings on this phone were not sent. Signing out deletes them.", "{} من القراءات على هذا الهاتف لم تُرسل. تسجيل الخروج يحذفها.")
+    val signOutAsk = Words("Not sent yet, only on this phone: {}. Signing out deletes them.", "لم تُرسل بعد وموجودة على هذا الهاتف فقط: {}. تسجيل الخروج يحذفها.")
     val everywhere = Words("Sign out on every phone", "تسجيل الخروج من كل الهواتف")
     val closeAccount = Words("Close my account", "إغلاق حسابي")
     val closeAccountText = Words("Everyone loses access and you can no longer sign in. Health records are kept for as long as the law requires.", "يفقد الجميع الوصول ولن تتمكن من تسجيل الدخول. تُحفظ السجلات الصحية للمدة التي يفرضها القانون.")
