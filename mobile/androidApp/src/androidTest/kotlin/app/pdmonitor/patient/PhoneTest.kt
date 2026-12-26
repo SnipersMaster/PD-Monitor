@@ -8,6 +8,7 @@ import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.regex.Pattern
 import org.junit.After
@@ -30,9 +31,12 @@ class PhoneTest {
         phone.wait(Until.hasObject(what), WAIT)
         val found = phone.findObject(what)
         if (found == null) picture("missing")
-        assertNotNull("$what is not on the screen", found)
+        assertNotNull("$what is not on the screen, but: ${onScreen()}", found)
         return found
     }
+
+    private fun onScreen() = ByteArrayOutputStream().also { phone.dumpWindowHierarchy(it) }.toString()
+        .let { Regex("""(?:text|content-desc|package)="([^"]+)"""").findAll(it) }.map { it.groupValues[1] }.distinct().joinToString(" | ")
 
     private fun tap(text: String) = find(By.text(text)).click()
 
@@ -47,7 +51,7 @@ class PhoneTest {
     }
 
     private fun type(field: Int, text: String) {
-        phone.wait(Until.hasObject(By.clazz("android.widget.EditText")), WAIT)
+        find(By.clazz("android.widget.EditText"))
         phone.findObjects(By.clazz("android.widget.EditText"))[field].text = text
         phone.waitForIdle()
     }
