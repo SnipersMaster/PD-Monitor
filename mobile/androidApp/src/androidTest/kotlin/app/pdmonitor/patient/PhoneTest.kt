@@ -96,7 +96,7 @@ class PhoneTest {
         phone.executeShellCommand("svc data enable")
         // Leaves the page that a failed test stopped on.
         open()
-        if (!phone.hasObject(By.text("Settings"))) return
+        if (!phone.wait(Until.hasObject(By.text("Settings")), 15_000)) return
         tap("Settings")
         tapBelow("Sign out")
         find(By.text("Password"))
