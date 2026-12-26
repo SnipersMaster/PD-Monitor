@@ -108,7 +108,9 @@ class PhoneTest {
         picture("home")
         tapBelow("Your exchanges of one day")
         tap("Choose from my photos")
-        find(By.desc(Pattern.compile("(?i)photo taken.*"))).click()
+        val photo = By.desc(Pattern.compile("(?i)photo taken.*"))
+        find(photo)
+        phone.findObjects(photo).last().click() // the pictures that this test takes are newer
         phone.wait(Until.findObject(By.text(Pattern.compile("(?i)(add|done).*"))), 5_000)?.click()
         picture("photo")
         tapBelow("Send photos")
