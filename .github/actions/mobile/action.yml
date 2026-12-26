@@ -8,6 +8,7 @@ runs:
     - uses: actions/setup-java@v6
       with: {distribution: temurin, java-version: "21"}
     - uses: gradle/actions/setup-gradle@v6
+      with: {cache-read-only: false} # also for pull requests: Maven Central sometimes refuses many downloads at once
     - shell: bash
       run: |
         pip install -q -r requirements.txt -r requirements-reader.txt
