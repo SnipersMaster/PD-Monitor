@@ -6,7 +6,7 @@ spec:
     - name: trial
       git:
         repo_clone_url: https://github.com/SnipersMaster/PD-Monitor.git
-        branch: claude/project-thread-xho6hd
+        branch: main
       dockerfile_path: Dockerfile.trial
       http_port: 8080
       instance_count: 1   # the data lives inside the container, so two would disagree
