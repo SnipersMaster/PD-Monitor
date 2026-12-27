@@ -5,7 +5,8 @@ of their readings; the platform reads them; a person checks and confirms every v
 approved review the records and trends.
 
 This repository holds the whole server: the API for the apps, the doctors' web pages, the administrators' console,
-the photo reader and the files to run it. The Android app is not part of it.
+the photo reader and the files to run it. The app for Android and iPhone, for patients, caregivers and
+doctors, is in [mobile](mobile/README.md).
 
 **Not ready for real patients.** It has been tried with invented data only. Before real data the platform needs the
 approvals listed in [docs/decisions.md](docs/decisions.md). Never put patient data or passwords in this repository:
