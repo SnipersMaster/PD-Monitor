@@ -49,8 +49,6 @@ jobs:
           working-directory: mobile
           script: sh androidApp/test-on-phone.sh
       - if: always()
-        run: python mobile/show.py mobile/androidApp/build/outputs/connected_android_test_additional_output
-      - if: always()
         uses: actions/upload-artifact@v7
         with:
           name: android
@@ -81,8 +79,6 @@ jobs:
         working-directory: mobile/iosApp
       - if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/test.xcresult" --output-path "$RUNNER_TEMP/pictures"
-      - if: always()
-        run: python mobile/show.py "$RUNNER_TEMP/pictures"
       - if: always()
         uses: actions/upload-artifact@v7
         with:
