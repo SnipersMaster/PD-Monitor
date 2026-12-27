@@ -148,4 +148,51 @@ class ServerTest {
             patient = PatientDetails("1970-01-01", "apd")))
         assertEquals("weak_password", refused { phone.api.register(Registration("caregiver", "x@example.com", "short", "Test", "en")) }.code)
     }
+
+    @Test
+    fun `a doctor works through a patient's record`() = withServer {
+        val api = Phone().signIn("doctor@example.com").api
+        assertTrue(api.me().isDoctor)
+        val profile = api.doctorProfile()
+        assertEquals("verified", profile.verification)
+        assertEquals(listOf("Example Patient Two"), api.patients(search = "two").results.map { it.name })
+        val patient = api.patients().results.first { it.name == "Example Patient One" }
+        assertEquals(patient.birthDate, api.patient(patient.id).birthDate)
+        assertEquals("active", api.relationships().first { it.patient == patient.id }.status)
+
+        val trends = api.trends(patient.id, null)
+        assertTrue(trends.ultrafiltration.size > 10 && trends.weight.size > 10 && trends.bloodPressure.size > 10)
+        assertTrue(api.trends(patient.id, today.toString()).ultrafiltration.size <= 1)
+
+        val waiting = api.submissions(status = Status.SUBMITTED, patient = patient.id, kind = "capd").results
+        val asked = api.ask(waiting[0].id, "Is this right?")
+        assertEquals(Status.QUESTION, asked.status)
+        assertEquals("question_open", refused { api.review(asked.id) }.code)
+        assertEquals(Status.REVIEWED, api.review(waiting[1].id).status)
+
+        val note = api.addNote(patient.id, "Made-up note", shared = false, submission = waiting[1].id)
+        val changed = api.changeNote(note.id, "Made-up note, changed", shared = true)
+        assertEquals(listOf("Made-up note, changed", "Made-up note"), changed.versions.map { it.text })
+        assertTrue(api.notes(patient.id).first { it.id == note.id }.shared)
+        api.addPlan(patient.id, "capd", today.toString(), "Made-up plan")
+        assertEquals("Made-up plan", api.plans(patient.id).first().text)
+    }
+
+    @Test
+    fun `a doctor asks for access with the patient's code`() = withServer {
+        val patient = Phone().signIn("patient2@example.com").api
+        val doctor = Phone().signIn("new-doctor@example.com").api
+        doctor.addDocument("license", File(samples, "capd-english.jpg").readBytes())
+        val profile = doctor.doctorProfile()
+        assertTrue(profile.documents.isNotEmpty())
+        assertTrue(doctor.patients().results.isEmpty())
+        // Not verified, so refused before the patient hears of it.
+        refused { doctor.useInvitation(patient.invite("doctor").code, profile.organizations.first()) }
+    }
+
+    @Test
+    fun `an administrator is sent to the web page`() = withServer {
+        val error = refused { Phone().signIn("admin@example.com") }
+        assertEquals("use_web", error.code)
+    }
 }

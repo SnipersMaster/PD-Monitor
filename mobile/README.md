@@ -1,7 +1,8 @@
-# The patient app for Android and iPhone
+# The app for Android and iPhone
 
-One app for patients and caregivers, in English and Arabic. The pages and everything behind them are shared Kotlin
-code; Android and iOS each add a thin shell. Doctors use the web pages.
+One app for patients, caregivers and doctors, in English and Arabic; the account decides what it shows. The pages and
+everything behind them are shared Kotlin code; Android and iOS each add a thin shell. Administrators use the web pages,
+and the app shows them the address.
 
 **For made-up readings only**, like the rest of this repository.
 
@@ -21,8 +22,15 @@ code; Android and iOS each add a thin shell. Doctors use the web pages.
 - Answer the doctor's questions, correct readings, see earlier ones.
 - Invite doctors and caregivers, allow and stop access, read messages.
 
-Not in it yet: the doctor's side, trend charts, setting up two-step sign-in, scanning an invitation's QR code,
-changing the email or number, and push messages. Android looks for new messages about once an hour; the iPhone app
+For doctors:
+
+- Make an account, send documents for verification as photos, see the answer.
+- Ask for access with a patient's code, search the patients, see details, plans, notes and trend charts.
+- Compare readings with the photo as it was sent, mark them as reviewed, ask the patient a question.
+- Nothing about a patient is kept on a doctor's phone, so these pages need a connection.
+
+Not in it yet: setting up two-step sign-in, documents as PDF, the CSV export, trend charts for patients, scanning
+an invitation's QR code, changing the email or number, and push messages. Android looks for new messages about once an hour; the iPhone app
 shows them only while it is open. Nobody has checked the Arabic as a native speaker.
 
 ## Build it

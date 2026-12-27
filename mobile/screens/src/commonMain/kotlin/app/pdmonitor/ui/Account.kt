@@ -17,7 +17,7 @@ import app.pdmonitor.core.normalise
 import app.pdmonitor.core.isServerAddress
 import app.pdmonitor.core.western
 
-private enum class Step { SIGN_IN, OTP, REGISTER, VERIFY, FORGOT, RESET }
+private enum class Step { SIGN_IN, OTP, WEB, REGISTER, VERIFY, FORGOT, RESET }
 
 @Composable
 fun SignedOut() {
@@ -55,6 +55,7 @@ fun SignedOut() {
                         when (error.code) {
                             "otp_required" -> go(Step.OTP)
                             "contact_not_verified" -> go(Step.VERIFY)
+                            "use_web" -> { password = ""; go(Step.WEB) }
                             else -> throw error
                         }
                     }
@@ -66,6 +67,8 @@ fun SignedOut() {
                 if (model.platform.serverCanChange) ServerBox()
             }
         }
+
+        Step.WEB -> PageFrame(T.adminTitle(), { go(Step.SIGN_IN) }) { WebCard(T.adminsUseWeb(), "sign-in") }
 
         Step.REGISTER -> RegisterPage(contact, { go(Step.SIGN_IN) }) { usedContact, usedPassword ->
             contact = usedContact
@@ -128,19 +131,27 @@ private fun RegisterPage(startContact: String, back: () -> Unit, registered: (St
     var contact by rememberText(startContact)
     var password by remember { mutableStateOf("") }
     var details by rememberDetails("", "", "")
+    var profession by rememberProfession()
     var outside by rememberSaveable { mutableStateOf(false) }
     val wrongDate = T.problem("DATE")()
 
     PageFrame(T.register(), back, actions = { LanguageButton() }) {
-        Choice(T.iAm(), listOf("patient" to T.patient(), "caregiver" to T.caregiver()), role) { role = it }
-        Hint(T.doctorsUseWeb())
-        TextBox(T.name(), name, { name = it })
+        Choice(T.iAm(), listOf("patient" to T.patient(), "caregiver" to T.caregiver(), "doctor" to T.aDoctor()), role) { role = it }
+        if (role == "doctor") {
+            Hint(T.doctorRegisters())
+            ProfessionBoxes(profession) { profession = it }
+        } else TextBox(T.name(), name, { name = it })
         ContactBox(contact) { contact = it }
         PasswordBox(T.password(), password, T.passwordRule()) { password = it }
         if (role == "patient") DetailsBoxes(details) { details = it }
         Tick(T.outside(), outside) { outside = it }
         action.Error()
-        BigButton(T.register(), name.isNotBlank() && contact.isNotBlank() && password.isNotEmpty() && (role != "patient" || details.complete), action.busy) {
+        val complete = when (role) {
+            "patient" -> name.isNotBlank() && details.complete
+            "doctor" -> profession.complete
+            else -> name.isNotBlank()
+        }
+        BigButton(T.register(), complete && contact.isNotBlank() && password.isNotEmpty(), action.busy) {
             action.run {
                 val born = details.birthDateOrNull()
                 if (role == "patient" && born == null) {
@@ -149,8 +160,9 @@ private fun RegisterPage(startContact: String, back: () -> Unit, registered: (St
                 }
                 model.api.register(
                     Registration(
-                        role, contact, password, name.trim(), if (model.arabic) "ar" else "en", outside,
+                        role, contact, password, (if (role == "doctor") profession.name else name).trim(), if (model.arabic) "ar" else "en", outside,
                         if (role == "patient") PatientDetails(born!!, details.treatment, details.cycler.trim()) else null,
+                        if (role == "doctor") profession.details() else null,
                     ),
                 )
                 registered(contact, password)

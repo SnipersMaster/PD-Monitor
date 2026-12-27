@@ -13,8 +13,8 @@ android {
         applicationId = "app.pdmonitor.patient"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.2.0"
         // PD_APP_SERVER fixes the server. Without it this is a test version that may use any server.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "SERVER", "\"${setting("PD_APP_SERVER")}\"")

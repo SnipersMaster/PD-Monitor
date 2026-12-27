@@ -14,6 +14,7 @@ data class User(
     @SerialName("mfa_enabled") val twoStep: Boolean = false,
 ) {
     val isPatient get() = role == "patient"
+    val isDoctor get() = role == "doctor"
 }
 
 @Serializable
@@ -29,7 +30,39 @@ data class PatientProfile(
     @SerialName("birth_date") val birthDate: String,
     @SerialName("treatment_type") val treatmentType: String,
     @SerialName("cycler_model") val cyclerModel: String = "",
+    /** Earlier details, only when a doctor opens the patient. */
+    val changes: List<ProfileChange> = emptyList(),
 )
+
+@Serializable
+data class ProfileChange(val field: String, val old: String = "", val new: String = "", val at: String)
+
+@Serializable
+data class DoctorDetails(
+    @SerialName("legal_name") val legalName: String,
+    @SerialName("registration_number") val registrationNumber: String,
+    val specialty: String,
+    val organizations: List<String>,
+)
+
+@Serializable
+data class DoctorProfile(
+    @SerialName("legal_name") val legalName: String,
+    @SerialName("registration_number") val registrationNumber: String,
+    val specialty: String,
+    val organizations: List<String>,
+    val verification: String,
+    @SerialName("license_expires_on") val licenseExpiresOn: String? = null,
+    @SerialName("changed_since_verified") val changedSinceVerified: Boolean = false,
+    val documents: List<DoctorDocument> = emptyList(),
+    val decisions: List<Decision> = emptyList(),
+)
+
+@Serializable
+data class DoctorDocument(val id: Long, val kind: String, @SerialName("uploaded_at") val uploadedAt: String)
+
+@Serializable
+data class Decision(val decision: String, val reason: String = "", val at: String)
 
 @Serializable
 data class Registration(
@@ -40,6 +73,7 @@ data class Registration(
     val language: String,
     @SerialName("outside_messages") val outsideMessages: Boolean = false,
     val patient: PatientDetails? = null,
+    val doctor: DoctorDetails? = null,
 )
 
 @Serializable
@@ -126,6 +160,8 @@ data class Observation(
     val source: String = "typed",
     val flag: String = "",
     val checked: Boolean = false,
+    /** What was read from the photo, before a person checked it. */
+    @SerialName("raw_value") val rawValue: String? = null,
     val value: String = "",
     val unit: String = "",
     val status: String = "unconfirmed",
@@ -171,6 +207,8 @@ data class Relationship(
     @SerialName("patient_name") val patientName: String? = null,
     val member: Member,
     @SerialName("requested_at") val requestedAt: String,
+    @SerialName("expires_at") val expiresAt: String? = null,
+    @SerialName("decided_at") val decidedAt: String? = null,
     val history: List<ConsentEvent> = emptyList(),
 )
 
@@ -207,7 +245,14 @@ data class Message(
 )
 
 @Serializable
-data class Note(val id: Long, val author: Person? = null, val versions: List<NoteVersion>)
+data class Note(
+    val id: Long,
+    val submission: String? = null,
+    val author: Person? = null,
+    @SerialName("shared_with_patient") val shared: Boolean = false,
+    /** Newest first. */
+    val versions: List<NoteVersion>,
+)
 
 @Serializable
 data class NoteVersion(val text: String, val at: String)
@@ -220,6 +265,24 @@ data class Plan(
     @SerialName("starts_on") val startsOn: String,
     val author: Person? = null,
 )
+
+/** Confirmed values only, oldest first. */
+@Serializable
+data class Trends(
+    val ultrafiltration: List<DayAmount> = emptyList(),
+    @SerialName("blood_pressure") val bloodPressure: List<Pressure> = emptyList(),
+    val weight: List<Measure> = emptyList(),
+    val temperature: List<Measure> = emptyList(),
+)
+
+@Serializable
+data class DayAmount(val date: String, val ml: Int)
+
+@Serializable
+data class Pressure(val at: String, val systolic: Int, val diastolic: Int)
+
+@Serializable
+data class Measure(val at: String, val value: Double)
 
 object Status {
     const val PENDING = "pending"

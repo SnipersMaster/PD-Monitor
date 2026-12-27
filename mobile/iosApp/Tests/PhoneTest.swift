@@ -76,5 +76,28 @@ final class PhoneTest: XCTestCase {
         tap("These values are right. Send.")
         _ = find("Your readings were sent")
         picture("sent")
+        tap("Done")
+
+        // The same app for a doctor, who finds these readings.
+        tap("Settings")
+        tap("Sign out")
+        type("Email or mobile number", "doctor@example.com")
+        type("Password", "try the platform")
+        tap("Sign in")
+        _ = find("To review (")
+        picture("doctor-home")
+        tap("My patients")
+        tap("Example Patient One")
+        tap("Trends")
+        _ = find("Fluid removed each day")
+        picture("doctor-trends")
+        tap("Back")
+        _ = find("Birth date")
+        tap("Back")
+        tap("Home")
+        tap("Example Patient Two")
+        tap("Mark as reviewed")
+        _ = find("Marked as reviewed")
+        picture("doctor-reviewed")
     }
 }

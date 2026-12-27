@@ -43,13 +43,7 @@ fun HomePage() {
     val mine = items.filter { it.owner == user.id }
     var unread by remember { mutableStateOf(0) }
 
-    PageFrame(T.appName(), actions = {
-        IconButton({ navigator.open(Screen.Messages) }, Modifier.size(52.dp)) {
-            BadgedBox({ if (unread > 0) Badge { Text("$unread") } }) {
-                Icon(Icons.bell, if (unread > 0) T.newMessages(unread) else T.messages(), tint = Main)
-            }
-        }
-    }) {
+    PageFrame(T.appName(), actions = { MessagesButton(unread) }) {
         Hint(T.trial(), Warn)
         // Shown without a connection too, and gone as soon as it is sent.
         if (mine.isNotEmpty()) Heading(T.waitingForYou())
@@ -78,6 +72,16 @@ fun HomePage() {
             val sent = data.latest.filter { it !in open }.take(3)
             if (sent.isNotEmpty()) Heading(T.recent())
             sent.forEach { ReadingCard(it) }
+        }
+    }
+}
+
+@Composable
+fun MessagesButton(unread: Int) {
+    val navigator = LocalNavigator.current
+    IconButton({ navigator.open(Screen.Messages) }, Modifier.size(52.dp)) {
+        BadgedBox({ if (unread > 0) Badge { Text("$unread") } }) {
+            Icon(Icons.bell, if (unread > 0) T.newMessages(unread) else T.messages(), tint = Main)
         }
     }
 }
@@ -143,11 +147,11 @@ fun HistoryPage() = PageFrame(T.history()) {
 
 /** A long list from the server, one page after another. */
 @Composable
-private fun <V> Paged(load: suspend (Int) -> app.pdmonitor.core.Page<V>, show: @Composable (List<V>) -> Unit) = Load(load = { load(1) }) { first, _ ->
+fun <V> Paged(load: suspend (Int) -> app.pdmonitor.core.Page<V>, none: Words = T.none, show: @Composable (List<V>) -> Unit) = Load(load = { load(1) }) { first, _ ->
     val rows = remember(first) { mutableStateListOf<V>().apply { addAll(first.results) } }
     var next by remember(first) { mutableStateOf(if (first.next == null) 0 else 2) }
     val action = rememberAction()
-    if (rows.isEmpty()) Hint(T.none())
+    if (rows.isEmpty()) Hint(none())
     show(rows)
     action.Error()
     if (next > 0) SecondButton(T.more(), !action.busy) {
@@ -171,9 +175,10 @@ fun MessagesPage() {
             }
         }) { messages ->
             messages.forEach { message ->
-                val open: (() -> Unit)? = when (message.resourceType) {
-                    "submission" -> ({ navigator.open(Screen.Reading(message.resourceId)) })
-                    "relationship" -> ({ navigator.tab(Screen.People) })
+                val open: (() -> Unit)? = when {
+                    message.kind == "verification_decided" -> ({ navigator.open(Screen.Verification) })
+                    message.resourceType == "submission" -> ({ navigator.open(Screen.Reading(message.resourceId)) })
+                    message.resourceType == "relationship" -> ({ navigator.tab(Screen.People) })
                     else -> null
                 }
                 val at = date(message.at, withTime = true)

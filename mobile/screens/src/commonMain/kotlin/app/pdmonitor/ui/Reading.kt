@@ -40,13 +40,18 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.pdmonitor.core.ApiException
 import app.pdmonitor.core.Field
+import app.pdmonitor.core.MistakeException
+import app.pdmonitor.core.Note
 import app.pdmonitor.core.Photo
 import app.pdmonitor.core.Place
 import app.pdmonitor.core.ReadingForm
 import app.pdmonitor.core.Status
 import app.pdmonitor.core.Submission
 import app.pdmonitor.core.Warning
+import app.pdmonitor.core.normalise
 import app.pdmonitor.core.shown
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 
 /** One submission, whatever state it is in. */
@@ -208,13 +213,13 @@ private fun LookAgain(warnings: List<Warning>, fields: List<Field>, back: () -> 
 
 /** The photo stays in view above the values. A tap makes it large. */
 @Composable
-private fun PhotoPane(photos: List<Photo>) {
+private fun PhotoPane(photos: List<Photo>, original: Boolean = false) {
     if (photos.isEmpty()) return
     val model = LocalModel.current
     var index by rememberSaveable { mutableIntStateOf(0) }
     var large by remember { mutableStateOf(false) }
     val photo = photos[index.coerceAtMost(photos.lastIndex)]
-    val picture = rememberPicture(photo.id, 2400) { model.api.photo(photo.id) }
+    val picture = rememberPicture(photo.id, if (original) 4000 else 2400) { model.api.photo(photo.id, original) }
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val label = "${T.photo()} ${index + 1}/${photos.size}: ${T.category(photo.category)()}"
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 6.dp)) {
@@ -266,41 +271,147 @@ private fun SentPage(submission: Submission, fields: List<Field>, changed: (Subm
             }
         }
 
-        val types = fields.associateBy { it.key }
-        val groups = submission.observations.filter { it.key in types }.groupBy { it.part to it.number }
-        for ((group, values) in groups.toList().sortedWith(compareBy({ it.first.first != "main" }, { it.first.first }, { it.first.second }))) {
-            Block {
-                if (group.second > 0) Text(T.part(group.first)(group.second), style = MaterialTheme.typography.titleMedium)
-                values.forEachIndexed { index, value ->
-                    if (index > 0) HorizontalDivider(color = Line)
-                    val field = types.getValue(value.key)
-                    @Composable fun words(text: String) = when {
-                        text.isEmpty() -> T.unknownValue()
-                        field.type == "choice" -> field.choiceLabel(text, arabic) ?: text
-                        field.type == "duration" -> shown(field.type, text)
-                        field.type == "date" -> date(text)
-                        // The number and its unit stay together and in this order in Arabic too.
-                        field.unit.isNotEmpty() -> "\u2066$text ${field.unit}\u2069"
-                        else -> text
-                    }
-                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-                        Text(field.words(), Modifier.weight(1f), color = Soft)
-                        Column(Modifier.weight(1f)) {
-                            Text(words(value.value))
-                            value.corrections.lastOrNull()?.let { Hint(T.corrected(words(it.old))) }
-                        }
+        Values(submission, fields)
+        if (submission.comment.isNotEmpty()) Block { Hint(T.yourComment()); Text(submission.comment) }
+        submission.clarifications.filter { it.answeredAt != null }.forEach { Block { Hint(T.question()); Text(it.question); Hint(T.yourAnswer()); Text(it.answer) } }
+        submission.sentBy?.let { Hint(T.sentBy(it.name)) }
+    }
+}
+
+/** The values as they were sent. [sources] adds what was read from the photo and what was typed, for doctors. */
+@Composable
+private fun Values(submission: Submission, fields: List<Field>, sources: Boolean = false) {
+    val arabic = LocalArabic.current
+    val types = fields.associateBy { it.key }
+    val groups = submission.observations.filter { it.key in types }.groupBy { it.part to it.number }
+    for ((group, values) in groups.toList().sortedWith(compareBy({ it.first.first != "main" }, { it.first.first }, { it.first.second }))) {
+        Block {
+            if (group.second > 0) Text(T.part(group.first)(group.second), style = MaterialTheme.typography.titleMedium)
+            values.forEachIndexed { index, value ->
+                if (index > 0) HorizontalDivider(color = Line)
+                val field = types.getValue(value.key)
+                @Composable fun words(text: String) = when {
+                    text.isEmpty() -> T.unknownValue()
+                    field.type == "choice" -> field.choiceLabel(text, arabic) ?: text
+                    field.type == "duration" -> shown(field.type, text)
+                    field.type == "date" -> date(text)
+                    // The number and its unit stay together and in this order in Arabic too.
+                    field.unit.isNotEmpty() -> "\u2066$text ${field.unit}\u2069"
+                    else -> text
+                }
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
+                    Text(field.words(), Modifier.weight(1f), color = Soft)
+                    Column(Modifier.weight(1f)) {
+                        Text(words(value.value))
+                        value.corrections.lastOrNull()?.let { Hint(T.corrected(words(it.old))) }
+                        val read = value.rawValue
+                        if (sources && read != null && !sameValue(field, read, value.value) && read != value.corrections.lastOrNull()?.old)
+                            Hint(T.readAs(if (read.isEmpty()) "–" else "\u2068$read\u2069"))
+                        if (sources && value.source == "typed" && submission.photos.isNotEmpty()) Hint(T.typedByHand())
                     }
                 }
             }
         }
-        submission.ufMl?.takeIf { submission.kind == "capd" }?.let { uf ->
-            Block { Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-                Text(if (uf < 0) T.fluidKept() else T.fluidRemoved(), Modifier.weight(1f))
-                Text("\u2066${if (uf < 0) -uf else uf} mL\u2069", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            } }
+    }
+    submission.ufMl?.takeIf { submission.kind == "capd" }?.let { uf ->
+        Block { Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
+            Text(if (uf < 0) T.fluidKept() else T.fluidRemoved(), Modifier.weight(1f))
+            Text("\u2066${if (uf < 0) -uf else uf} mL\u2069", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        } }
+    }
+}
+
+/** Whether the photo said the same in another way, such as 2.27% for 2.27. */
+private fun sameValue(field: Field, read: String, value: String) = try {
+    normalise(field.type, read.removeSuffix(field.unit)) == value
+} catch (_: MistakeException) {
+    false
+}
+
+@Composable
+fun Fact(label: String, value: String) = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
+    Text(label, Modifier.weight(1f), color = Soft)
+    Text(value, Modifier.weight(1f))
+}
+
+private class ReviewData(val submission: Submission, val fields: List<Field>, val patient: String, val notes: List<Note>, val doctor: String)
+
+/** One submission as a doctor sees it. */
+@Composable
+fun ReviewPage(id: String) {
+    val model = LocalModel.current
+    val navigator = LocalNavigator.current
+    val action = rememberAction()
+    var done by remember { mutableStateOf<Words?>(null) }
+    var round by remember { mutableIntStateOf(0) }
+    var data by remember { mutableStateOf<ReviewData?>(null) }
+    PageLoad(T.history(), navigator::back, {
+        loadReview(model, id).also { data = it }
+    }) {
+        val now = data ?: return@PageLoad
+        val submission = now.submission
+        val draft = submission.status in listOf(Status.PENDING, Status.PROCESSING, Status.CHECK)
+        LaunchedEffect(round) { if (round > 0) action.run { data = loadReview(model, id) } }
+        fun change(said: Words, call: suspend () -> Submission) = action.run {
+            data = ReviewData(call(), now.fields, now.patient, now.notes, now.doctor)
+            done = said
         }
-        if (submission.comment.isNotEmpty()) Block { Hint(T.yourComment()); Text(submission.comment) }
-        submission.clarifications.filter { it.answeredAt != null }.forEach { Block { Hint(T.question()); Text(it.question); Hint(T.yourAnswer()); Text(it.answer) } }
-        submission.sentBy?.let { Hint(T.sentBy(it.name)) }
+
+        PageFrame(
+            T.kind(submission.kind)(), navigator::back, top = { PhotoPane(submission.photos.filter { it.deletedAt == null }, original = true) },
+            // What happened is said here, because the page may be scrolled.
+            bottom = if (submission.status != Status.SUBMITTED && done == null && action.error == null) null else ({
+                done?.let { Notice(it(), Good, GoodPale) }
+                action.Error()
+                if (submission.status == Status.SUBMITTED) BigButton(T.markReviewed(), busy = action.busy) { change(T.markedReviewed) { model.api.review(id) } }
+            }),
+        ) {
+            OpenCard(now.patient, date(submission.date ?: submission.createdAt)) { navigator.open(Screen.Patient(submission.patient)) }
+            val reviewed = submission.status == Status.REVIEWED
+            Tag(T.doctorStatus(submission.status)(), if (reviewed) Good else Warn, if (reviewed) GoodPale else WarnPale)
+            if (draft) Notice(T.notConfirmed(), Warn, WarnPale)
+            submission.confirmedAt?.let { Hint(T.confirmedBy(submission.confirmedBy?.name.orEmpty(), date(it, withTime = true))) }
+            submission.reviewedAt?.let { Hint(T.reviewedBy(submission.reviewedBy?.name.orEmpty(), date(it, withTime = true))) }
+            if (submission.photos.any { it.deletedAt != null }) Hint(T.photoDeleted())
+
+            Values(submission, now.fields, sources = true)
+            if (submission.comment.isNotEmpty()) Block { Hint(T.yourComment()); Text(submission.comment) }
+
+            if (submission.clarifications.isNotEmpty()) Heading(T.questions())
+            submission.clarifications.forEach { asked ->
+                Block {
+                    Text(asked.question)
+                    Hint("${asked.doctor?.name.orEmpty()}, ${date(asked.askedAt, withTime = true)}")
+                    asked.answeredAt?.let { HorizontalDivider(color = Line); Text(asked.answer); Hint(date(it, withTime = true)) } ?: Hint(T.noAnswer())
+                }
+            }
+            if (!draft && submission.status != Status.QUESTION) AskQuestion(action) { text -> change(T.questionSent) { model.api.ask(id, text) } }
+
+            Heading(T.notes())
+            Notes(submission.patient, id, now.notes, now.doctor) { round++ }
+        }
+    }
+}
+
+private suspend fun loadReview(model: AppModel, id: String) = coroutineScope {
+    val fields = async { model.fields() }
+    val people = async { model.api.relationships() }
+    val doctor = async { model.api.doctorProfile() }
+    val submission = model.api.submission(id)
+    val notes = model.api.notes(submission.patient).filter { it.submission == id }
+    val patient = people.await().firstOrNull { it.patient == submission.patient && it.status == "active" }?.patientName.orEmpty()
+    ReviewData(submission, fields.await(), patient, notes, doctor.await().legalName)
+}
+
+@Composable
+private fun AskQuestion(action: Action, send: (String) -> Unit) {
+    var writing by rememberSaveable { mutableStateOf(false) }
+    var question by rememberText()
+    if (!writing) return SecondButton(T.askQuestion()) { writing = true }
+    Block {
+        TextBox(T.questionToPatient(), question, { if (it.length <= 1000) question = it }, lines = 3)
+        Hint(T.questionHint())
+        BigButton(T.sendQuestion(), question.isNotBlank(), action.busy) { send(question.trim()) }
+        PlainButton(T.cancel(), !action.busy) { writing = false }
     }
 }

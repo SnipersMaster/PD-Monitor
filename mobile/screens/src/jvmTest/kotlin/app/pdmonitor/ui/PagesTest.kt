@@ -4,12 +4,14 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -70,11 +72,33 @@ class PagesTest {
             test.waitForIdle()
         }
 
-        fun signIn(contact: String) {
+        fun signIn(contact: String, home: Words = T.sendNew) {
+            enter(contact)
+            see(home)
+        }
+
+        /** The made-up doctor uses both languages, and the account remembers the last one. */
+        fun signInDoctor() {
+            enter("doctor@example.com")
+            test.waitUntil("signed in", 20_000) { model.signedIn.value && model.user != null }
+            test.waitForIdle()
+            model.useLanguage(arabic)
+            see(T.notWatchedDoctor)
+        }
+
+        private fun enter(contact: String) {
             type(words(T.contact), contact)
             type(words(T.password), password)
             test.onAllNodesWithText(words(T.signIn))[1].performScrollTo().performClick()
-            see(T.sendNew)
+        }
+
+        fun back() { test.onNodeWithContentDescription(words(T.back)).performClick(); test.waitForIdle() }
+
+        /** A card that says this, and not a filter with the same words. */
+        fun seeCard(text: Words): SemanticsNodeInteraction {
+            val card = hasText("\n" + words(text), substring = true)
+            test.waitUntil("a card with \"${words(text)}\"", 20_000) { test.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
+            return test.onAllNodes(card).onFirst()
         }
 
         fun picture(name: String) {
@@ -129,6 +153,18 @@ class PagesTest {
         phone.picture("en-8-sent")
         assertEquals(Status.SUBMITTED, runBlocking { phone.model.api.submissions().results.first().status })
         assertTrue(phone.model.outbox.items.value.isEmpty())
+
+        // The doctor sees it with the photo, and what was read from it.
+        val id = runBlocking { phone.model.api.submissions().results.first().id.also { phone.model.signOut() } }
+        waitForIdle()
+        phone.signInDoctor()
+        phone.tap("Example Patient One")
+        phone.see(T.markReviewed)
+        Thread.sleep(1500)
+        phone.picture("dr-10-photo")
+        phone.tap(T.askQuestion)
+        phone.picture("dr-11-photo-below")
+        assertEquals(id, runBlocking { phone.model.api.submissions(status = Status.SUBMITTED).results.first().id })
     }
 
     @Test
@@ -218,5 +254,129 @@ class PagesTest {
         val now = runBlocking { phone.model.api.submission(id) }
         assertEquals("2150", now.observations.first { it.key == "capd_drain_volume" }.value)
         assertEquals("I wrote it down wrong. It is corrected now.", now.clarifications.last().answer)
+    }
+
+    @Test
+    fun `a doctor reviews readings and asks the patient`() = page {
+        val phone = Phone(this)
+        setContent { App(phone.model) }
+        phone.signInDoctor()
+        phone.picture("dr-1-home")
+        phone.tap(T.myPatients)
+        phone.type(T.searchPatients.get(false), "two")
+        phone.tap(T.search)
+        phone.see("Example Patient Two")
+        waitUntil("only the patient searched for", 20_000) { onAllNodesWithText("Example Patient One").fetchSemanticsNodes().isEmpty() }
+        phone.picture("dr-2-patients")
+        phone.tap("Example Patient Two")
+        phone.see(T.age)
+        phone.picture("dr-3-patient")
+        phone.tap(T.trends)
+        phone.see(T.fluidEachDay)
+        phone.picture("dr-4-trends")
+        phone.tap(T.days90)
+        phone.see(T.weight)
+        onAllNodesWithText(T.showList.get(false)).onFirst().performScrollTo().performClick()
+        phone.see(T.hideList)
+        phone.tap(T.temperature)
+        phone.picture("dr-5-trends-more")
+        phone.back()
+
+        val id = runBlocking { phone.model.api.patients(search = "Two").results.single().id }
+        val waiting = runBlocking { phone.model.api.submissions(patient = id, status = Status.SUBMITTED).results }
+        phone.tap(T.allReadings)
+        phone.tap(T.doctorStatus(Status.SUBMITTED))
+        waitForIdle()
+        phone.picture("dr-6-readings")
+        phone.seeCard(T.doctorStatus(Status.SUBMITTED)).performScrollTo().performClick()
+        phone.see(T.askQuestion)
+        phone.picture("dr-7-review")
+        phone.tap(T.writeNote)
+        phone.type(T.note.get(false), "Made-up note about this day")
+        phone.tap(T.saveNote)
+        phone.see(T.changeNote)
+        phone.tap(T.markReviewed)
+        phone.see(T.markedReviewed)
+        phone.picture("dr-8-reviewed")
+        assertEquals(Status.REVIEWED, runBlocking { phone.model.api.submission(waiting[0].id) }.status)
+        phone.back()
+
+        phone.seeCard(T.doctorStatus(Status.SUBMITTED)).performScrollTo().performClick()
+        phone.tap(T.askQuestion)
+        phone.type(T.questionToPatient.get(false), "Did you feel well that day?")
+        phone.tap(T.sendQuestion)
+        phone.see(T.questionSent)
+        phone.tap(T.noAnswer)
+        phone.picture("dr-9-asked")
+        assertEquals("Did you feel well that day?", runBlocking { phone.model.api.submission(waiting[1].id) }.openQuestion?.question)
+        // Nothing about patients stays on the phone of a doctor.
+        val kept = java.io.File(phone.model.platform.folder.toString()).walk().filter { it.isFile }.joinToString { it.readText() }
+        assertTrue("Example Patient" !in kept)
+        // Answered at once, because another test looks for the question of the made-up data.
+        runBlocking {
+            phone.model.signOut()
+            phone.model.api.signIn("patient2@example.com", password, "")
+            assertEquals(Status.SUBMITTED, phone.model.api.answer(waiting[1].id, "Yes").status)
+        }
+    }
+
+    @Test
+    fun `a doctor works in Arabic`() = page {
+        val phone = Phone(this, arabic = true)
+        setContent { App(phone.model) }
+        phone.signInDoctor()
+        phone.picture("dr-ar-1-home")
+        phone.tap(T.myPatients)
+        phone.tap("مريض تجريبي")
+        phone.see(T.born)
+        phone.picture("dr-ar-2-patient")
+        phone.tap(T.newPlan)
+        phone.type(phone.words(T.plan), "خطة تجريبية")
+        phone.tap(T.savePlan)
+        phone.see("خطة تجريبية")
+        phone.tap(T.trends)
+        phone.see(T.fluidEachDay)
+        phone.picture("dr-ar-3-trends")
+    }
+
+    @Test
+    fun `a doctor who is not verified sees what to do`() = page {
+        val phone = Phone(this)
+        setContent { App(phone.model) }
+        phone.signIn("new-doctor@example.com", T.verifyFirst)
+        phone.picture("dr-new-1-home")
+        phone.tap(T.verifyFirst)
+        phone.see(T.beingChecked)
+        testPhotos = { PhotoAnswer.Taken(listOf(sample("capd-english.jpg"))) }
+        phone.tap(T.photographDocument)
+        phone.see(T.documentSent)
+        phone.picture("dr-new-2-verification")
+        phone.back()
+        phone.tap(T.settings)
+        phone.see(T.myVerificationText)
+        phone.tap(T.signOut)
+        phone.tap(T.newHere)
+        phone.tap(T.aDoctor)
+        phone.see(T.registrationNumber)
+        phone.picture("dr-new-3-register")
+    }
+
+    @Test
+    fun `an administrator is shown the way to the web page`() = page {
+        val phone = Phone(this)
+        setContent { App(phone.model) }
+        phone.signIn("admin@example.com", T.adminsUseWeb)
+        phone.see("$server/sign-in")
+        phone.see(T.openWeb)
+        phone.picture("admin")
+        assertTrue(!phone.model.signedIn.value)
+    }
+
+    @Test
+    fun `the lines of a chart are at round numbers around the values`() {
+        assertEquals(listOf(-500.0, 0.0, 500.0, 1000.0), ticks(listOf(-150.0, 1000.0), fromZero = true))
+        assertEquals(listOf(69.0, 69.5, 70.0, 70.5, 71.0, 71.5), ticks(listOf(69.2, 71.1), fromZero = false))
+        assertEquals(1, ticks(listOf(70.0), fromZero = false).count { it == 70.0 })
+        assertEquals(listOf("-0.5", "70", "71.25", "0"), listOf(-0.5, 70.0, 71.25, 0.0).map(::number))
     }
 }

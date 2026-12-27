@@ -76,12 +76,12 @@ class PhoneTest {
         phone.wait(Until.hasObject(By.pkg(app.packageName)), WAIT)
     }
 
-    private fun signIn(contact: String) {
+    private fun signIn(contact: String, home: String = "Send new readings") {
         type(0, contact)
         type(1, "try the platform")
         picture("sign-in")
         phone.findObjects(By.text("Sign in")).last().click() // the first one is the heading
-        find(By.textContains("Send new readings"))
+        find(By.textContains(home))
     }
 
     @Before
@@ -141,6 +141,30 @@ class PhoneTest {
         tap("Readings")
         find(By.textContains("Blood pressure"))
         picture("history")
+    }
+
+    @Test
+    fun aDoctorReviewsReadings() {
+        signIn("doctor@example.com", "To review (")
+        picture("doctor-home")
+        tap("My patients")
+        tap("Example Patient One")
+        find(By.text("Birth date"))
+        tap("Trends")
+        find(By.textContains("Fluid removed each day"))
+        find(By.textContains("Show as a table"))
+        picture("doctor-trends")
+        phone.pressBack()
+        find(By.text("Birth date"))
+        phone.pressBack()
+        tap("Home")
+        find(By.textContains("To review ("))
+        phone.findObjects(By.textStartsWith("Example Patient")).first().click()
+        tap("Mark as reviewed")
+        find(By.text("Marked as reviewed."))
+        picture("doctor-reviewed")
+        phone.pressBack()
+        find(By.textContains("To review"))
     }
 
     private companion object {

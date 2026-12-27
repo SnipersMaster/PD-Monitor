@@ -22,7 +22,8 @@ fun SettingsPage() = PageFrame(T.settings()) {
 
     Block { Text(user.name, style = MaterialTheme.typography.titleMedium); Hint(user.contact) }
     action.Error()
-    OpenCard(T.myDetails(), null) { navigator.open(Screen.Details) }
+    if (user.isDoctor) OpenCard(T.myVerification(), T.myVerificationText()) { navigator.open(Screen.Verification) }
+    else OpenCard(T.myDetails(), null) { navigator.open(Screen.Details) }
     Choice(T.language(), listOf(false to "English", true to "العربية"), model.arabic) { arabic ->
         model.useLanguage(arabic)
         // Without a connection the server hears it when the app next starts.
@@ -111,7 +112,7 @@ fun CloseAccountPage() {
     val action = rememberAction()
     var password by remember { mutableStateOf("") }
     PageFrame(T.closeAccount(), navigator::back) {
-        Text(T.closeAccountText())
+        Text(if (model.user?.isDoctor == true) T.closeAccountDoctor() else T.closeAccountText())
         PasswordBox(T.password(), password) { password = it }
         action.Error()
         SecondButton(T.closeAccount(), password.isNotEmpty() && !action.busy, danger = true) {

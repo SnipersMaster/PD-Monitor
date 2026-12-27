@@ -56,6 +56,10 @@ sealed interface Screen {
     @Serializable data class Reading(val id: String) : Screen
     @Serializable data class Correct(val id: String) : Screen
     @Serializable data object Notes : Screen
+    @Serializable data class Patient(val id: Long) : Screen
+    @Serializable data class PatientReadings(val id: Long) : Screen
+    @Serializable data class Trends(val id: Long) : Screen
+    @Serializable data object Verification : Screen
     @Serializable data object Details : Screen
     @Serializable data object Password : Screen
     @Serializable data object CloseAccount : Screen
@@ -65,6 +69,7 @@ sealed interface Screen {
 enum class Outcome { SENT, LATER, FOR_PATIENT }
 
 private val TABS: List<Screen> = listOf(Screen.Home, Screen.History, Screen.People, Screen.Settings)
+private val DOCTOR_TABS = TABS - Screen.History // readings are opened from the patient
 
 /** Which page is open, and the ones below it. */
 class Navigator(start: List<Screen>) {
@@ -147,12 +152,17 @@ private fun SignedIn(model: AppModel) {
 
 @Composable
 private fun Tabs(navigator: Navigator) = NavigationBar(tonalElevation = 0.dp) {
-    val labels = listOf(T.home, T.history, T.people, T.settings)
-    val icons = listOf(Icons.home, Icons.list, Icons.people, Icons.settings)
-    TABS.forEachIndexed { index, screen: Screen ->
+    val doctor = LocalModel.current.user?.isDoctor == true
+    for (screen in if (doctor) DOCTOR_TABS else TABS) {
+        val (label, icon) = when (screen) {
+            Screen.Home -> T.home to Icons.home
+            Screen.History -> T.history to Icons.list
+            Screen.People -> (if (doctor) T.myPatients else T.people) to Icons.people
+            else -> T.settings to Icons.settings
+        }
         NavigationBarItem(
-            navigator.now == screen, { navigator.tab(screen) }, { Icon(icons[index], null) },
-            label = { Text(labels[index](), textAlign = TextAlign.Center, maxLines = 1) },
+            navigator.now == screen, { navigator.tab(screen) }, { Icon(icon, null) },
+            label = { Text(label(), textAlign = TextAlign.Center, maxLines = 1) },
         )
     }
 }
@@ -160,11 +170,12 @@ private fun Tabs(navigator: Navigator) = NavigationBar(tonalElevation = 0.dp) {
 @Composable
 private fun Show(screen: Screen) {
     val navigator = LocalNavigator.current
+    val doctor = LocalModel.current.user?.isDoctor == true
     if (screen in TABS && screen != Screen.Home) SystemBack { navigator.tab(Screen.Home) }
     when (screen) {
-        Screen.Home -> HomePage()
+        Screen.Home -> if (doctor) DoctorHomePage() else HomePage()
         Screen.History -> HistoryPage()
-        Screen.People -> PeoplePage()
+        Screen.People -> if (doctor) MyPatientsPage() else PeoplePage()
         Screen.Settings -> SettingsPage()
         Screen.Messages -> MessagesPage()
         is Screen.New -> NewPage(screen)
@@ -172,9 +183,13 @@ private fun Show(screen: Screen) {
         is Screen.Typing -> TypingPage(screen.item)
         is Screen.Sending -> SendingPage(screen.item)
         is Screen.Result -> ResultPage(screen.outcome)
-        is Screen.Reading -> ReadingPage(screen.id)
+        is Screen.Reading -> if (doctor) ReviewPage(screen.id) else ReadingPage(screen.id)
         is Screen.Correct -> CorrectPage(screen.id)
         Screen.Notes -> NotesPage()
+        is Screen.Patient -> PatientPage(screen.id)
+        is Screen.PatientReadings -> PatientReadingsPage(screen.id)
+        is Screen.Trends -> TrendsPage(screen.id)
+        Screen.Verification -> VerificationPage()
         Screen.Details -> DetailsPage()
         Screen.Password -> PasswordPage()
         Screen.CloseAccount -> CloseAccountPage()

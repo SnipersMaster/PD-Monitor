@@ -112,9 +112,10 @@ class AppModel(val platform: Platform) {
     suspend fun verify(contact: String, password: String, code: String) = begin(api.verify(contact, password, code))
 
     private suspend fun begin(user: User) {
-        if (user.role !in listOf("patient", "caregiver")) {
+        // The server itself already sends administrators and operators to the web page.
+        if (user.role !in listOf("patient", "caregiver", "doctor")) {
             try { api.signOut() } finally { session.tokens = null }
-            throw ApiException(403, "use_web", T.doctorsUseWeb.get(arabic))
+            throw ApiException(403, "use_web", T.adminsUseWeb.get(arabic))
         }
         keep(user)
         useLanguage(user.language == "ar")

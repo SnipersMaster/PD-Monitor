@@ -65,7 +65,7 @@ val AppJson = Json {
 }
 
 /**
- * The server's API for patients and caregivers (docs/api.md).
+ * The server's API for patients, caregivers and doctors (docs/api.md).
  * Calls throw [ApiException] when the server refuses, and [UnreachableException] when it cannot be reached.
  */
 class Api internal constructor(
@@ -129,12 +129,25 @@ class Api internal constructor(
         "treatment_type" to profile.treatmentType, "cycler_model" to profile.cyclerModel,
     ))
 
+    suspend fun doctorProfile(): DoctorProfile = get("me/doctor")
+
+    suspend fun updateDoctor(details: DoctorDetails): DoctorProfile =
+        call("PATCH", "me/doctor", AppJson.encodeToJsonElement(details))
+
+    /** The first document also asks for verification. */
+    suspend fun addDocument(kind: String, picture: ByteArray) {
+        send("POST", url("me/doctor/documents"), MultiPartFormDataContent(formData {
+            append("kind", kind)
+            append("file", picture, fileHeaders("document"))
+        }))
+    }
+
     // ---- Readings ----
 
     suspend fun fields(): List<Field> = get("fields")
 
-    suspend fun submissions(page: Int = 1, status: String? = null): Page<SubmissionSummary> =
-        get("submissions", "page" to page.toString(), "status" to status)
+    suspend fun submissions(page: Int = 1, status: String? = null, patient: Long? = null, kind: String? = null): Page<SubmissionSummary> =
+        get("submissions", "page" to page.toString(), "status" to status, "patient" to patient?.toString(), "kind" to kind)
 
     suspend fun submission(id: String): Submission = get("submissions/$id")
 
@@ -151,10 +164,7 @@ class Api internal constructor(
         val body = MultiPartFormDataContent(formData {
             append("category", category)
             append("number", number.toString())
-            append("photo", photo, Headers.build {
-                append(HttpHeaders.ContentType, "application/octet-stream")
-                append(HttpHeaders.ContentDisposition, "filename=\"photo\"")
-            })
+            append("photo", photo, fileHeaders("photo"))
         })
         return decode(send("POST", url("submissions/$id/photos"), body))
     }
@@ -178,7 +188,37 @@ class Api internal constructor(
 
     suspend fun discard(id: String) = nothing("DELETE", "submissions/$id")
 
-    suspend fun photo(id: String): ByteArray = send("GET", url("photos/$id"), null)
+    /** [original] gives the file as it was sent, for reading small digits. */
+    suspend fun photo(id: String, original: Boolean = false): ByteArray =
+        send("GET", url("photos/$id", "original" to if (original) "1" else null), null)
+
+    // ---- A doctor's work ----
+
+    suspend fun patients(page: Int = 1, search: String = ""): Page<PatientProfile> =
+        get("patients", "page" to page.toString(), "search" to search.trim().ifEmpty { null })
+
+    suspend fun patient(id: Long): PatientProfile = get("patients/$id")
+
+    suspend fun trends(patient: Long, since: String?): Trends = get("patients/$patient/trends", "since" to since)
+
+    suspend fun review(id: String): Submission = call("POST", "submissions/$id/review")
+
+    suspend fun ask(id: String, question: String): Submission =
+        call("POST", "submissions/$id/question", fields("question" to question))
+
+    suspend fun addNote(patient: Long, text: String, shared: Boolean, submission: String?): Note =
+        call("POST", "patients/$patient/notes", buildJsonObject {
+            put("text", text)
+            put("shared_with_patient", shared)
+            submission?.let { put("submission", it) }
+        })
+
+    /** Only for the doctor's own notes. The earlier text is kept. */
+    suspend fun changeNote(id: Long, text: String, shared: Boolean): Note =
+        call("PUT", "notes/$id", buildJsonObject { put("text", text); put("shared_with_patient", shared) })
+
+    suspend fun addPlan(patient: Long, treatment: String, startsOn: String, text: String): Plan =
+        call("POST", "patients/$patient/plans", fields("treatment_type" to treatment, "starts_on" to startsOn, "text" to text))
 
     // ---- People and messages ----
 
@@ -197,7 +237,9 @@ class Api internal constructor(
 
     suspend fun cancelInvitation(id: Long) = nothing("DELETE", "invitations/$id")
 
-    suspend fun useInvitation(code: String): Relationship = call("POST", "invitations/use", fields("code" to code))
+    /** A doctor says for which [organization] they ask. */
+    suspend fun useInvitation(code: String, organization: String = ""): Relationship =
+        call("POST", "invitations/use", fields("code" to code, "organization" to organization))
 
     suspend fun messages(page: Int = 1, unread: Boolean = false): Page<Message> =
         get("notifications", "page" to page.toString(), "unread" to if (unread) "1" else null)
@@ -296,6 +338,11 @@ class Api internal constructor(
     private fun fields(vararg pairs: Pair<String, String>) =
         JsonObject(pairs.associate { (name, value) -> name to JsonPrimitive(value) })
 
+    private fun fileHeaders(name: String) = Headers.build {
+        append(HttpHeaders.ContentType, "application/octet-stream") // the server looks at the content itself
+        append(HttpHeaders.ContentDisposition, "filename=\"$name\"")
+    }
+
     private fun signedOut() = ApiException(401, "signed_out", "")
 
     private inline fun <reified T> decode(bytes: ByteArray): T = try {
@@ -313,6 +360,10 @@ internal fun serverUrl(text: String): Url? {
 }
 
 fun isServerAddress(text: String) = serverUrl(text) != null
+
+/** The address of one of the server's web pages, for the browser. */
+fun webPage(server: String, path: String): String? =
+    serverUrl(server)?.let { URLBuilder(it).apply { appendPathSegments(path.split("/")) }.buildString() }
 
 internal fun problem(status: Int, body: ByteArray): ApiException {
     val data = try {
