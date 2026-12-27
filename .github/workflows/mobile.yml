@@ -68,12 +68,15 @@ jobs:
       - name: Start a simulator with a photo as iPhones keep them
         run: |
           sips -s format heic static/web/samples/capd-english.jpg --out "$RUNNER_TEMP/capd.heic"
-          xcrun simctl bootstatus "iPhone 17" -b
-          xcrun simctl addmedia "iPhone 17" "$RUNNER_TEMP/capd.heic"
+          # An own one: the image has several with the same name, and Xcode does not always find them by it.
+          PHONE=$(xcrun simctl create test "iPhone 17" com.apple.CoreSimulator.SimRuntime.iOS-26-4)
+          echo "PHONE=$PHONE" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$PHONE" -b
+          xcrun simctl addmedia "$PHONE" "$RUNNER_TEMP/capd.heic"
       - name: Use the app in the simulator
         run: |
           set -o pipefail
-          xcodebuild test -project PDMonitor.xcodeproj -scheme PDMonitor -destination 'platform=iOS Simulator,name=iPhone 17' \
+          xcodebuild test -project PDMonitor.xcodeproj -scheme PDMonitor -destination "id=$PHONE" -destination-timeout 300 \
             -derivedDataPath "$RUNNER_TEMP/build" -resultBundlePath "$RUNNER_TEMP/test.xcresult" PD_APP_SERVER=http://localhost:8000 \
             | tee "$RUNNER_TEMP/test.log"
         working-directory: mobile/iosApp
